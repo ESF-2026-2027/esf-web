@@ -1,0 +1,27 @@
+# Mon argent
+
+Écrans du porte-monnaie, des budgets et des dépenses (UC-23, UC-25, UC-41, UC-42, UC-44), sous `/mon-argent`.
+
+## Essayer sans Kernel ni esf-api
+
+```bash
+ESF_DONNEES=demo npm run dev     # puis http://localhost:3000/mon-argent
+```
+
+Les données sont fictives, étiquetées à l'écran, communes à tous les visiteurs et perdues au redémarrage du serveur. Le bouton « Simuler un achat » remplace le paiement eShop en attendant son branchement.
+
+## Ce que chaque partie doit fournir
+
+| Partie | Besoin |
+| --- | --- |
+| Connexion | Poser le jeton du Kernel dans un cookie HttpOnly nommé `esf_session` (ou changer `SESSION_COOKIE`). Sans lui, toutes les routes répondent 401. |
+| esf-api | Les routes de [contrat-budgets-depenses.yaml](contrat-budgets-depenses.yaml), avec `ESF_API_URL` renseignée. |
+| Mise en page commune | Un lien vers `/mon-argent`. Les onglets sont dans `src/features/mon-argent/Cadre.tsx`. |
+| Paiement eShop | Appeler `POST /depenses/commande` d'esf-api : la dépense apparaît alors « à confirmer ». |
+| Composants visuels | `src/components/ui.tsx` et `src/theme/esf.css` viennent de la maquette v8. Les styles sont limités à `.esf`. |
+
+## À vérifier avec un vrai compte du Kernel
+
+- Le Swagger du Kernel décrit une opération sans montant ni sens. L'écran affiche « Montant non communiqué » si le champ manque ; la correspondance est dans `src/serveur/conversionKernel.ts`.
+- La recharge envoie `payerReference` au format `237XXXXXXXXX`, comme KSM eShop.
+- La clé d'idempotence part dans le corps (documenté) et dans l'en-tête `Idempotency-Key` (non documenté).
