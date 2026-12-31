@@ -25,6 +25,8 @@
   input:not([type=checkbox]), select { border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--navy); min-height: 44px; padding: 9px 12px; width: 100%; min-width: 0; font: inherit; }
   input[type=checkbox] { accent-color: var(--blue); width: 18px; height: 18px; flex-shrink: 0; }
 
+  .demo-band { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; background: #fff4d4; color: #694901; border-bottom: 1px solid #f2e4ba; font-size: 14px; font-weight: 600; }
+  .demo-band svg { flex: none; }
   .content { width: 100%; max-width: 1160px; margin-inline: auto; padding: 27px 32px 34px; }
   .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 3px 3px 12px; margin-bottom: 12px; }
   .tabs .btn { flex: none; }

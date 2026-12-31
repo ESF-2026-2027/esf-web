@@ -1,9 +1,9 @@
 "use client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Info } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { Tag } from "@/components/ui";
 import { ErreurApi } from "./api";
 
 const ContexteDemo = createContext(false);
@@ -33,6 +33,11 @@ export function Cadre({ demo, children }: { demo: boolean; children: ReactNode }
   return (
     <ContexteDemo value={demo}>
       <QueryClientProvider client={client}>
+        {demo && (
+          <p className="demo-band">
+            <Info size={16} aria-hidden="true" /> Démonstration : données fictives, aucun argent réel
+          </p>
+        )}
         <main className="content">
           <nav className="tabs" aria-label="Mon argent">
             {ONGLETS.map(([adresse, nom]) => (
@@ -46,11 +51,6 @@ export function Cadre({ demo, children }: { demo: boolean; children: ReactNode }
               </Link>
             ))}
           </nav>
-          {demo && (
-            <p style={{ marginBottom: 16 }}>
-              <Tag tone="gold">Démonstration : données fictives, aucun argent réel</Tag>
-            </p>
-          )}
           {children}
         </main>
       </QueryClientProvider>
