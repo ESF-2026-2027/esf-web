@@ -2,8 +2,8 @@
  * Données fictives de démonstration (ESF_DONNEES=demo), gardées en mémoire du serveur : elles
  * survivent au rechargement de la page, pas au redémarrage. Même comportement que les vrais services.
  */
-import { aujourdhui, estComptee } from "../../features/mon-argent/regles.ts";
-import type { Budget, Depense, Operation, PorteMonnaie, Recharge } from "../../features/mon-argent/types.ts";
+import { aujourdhui, estComptee, etatBudget, formaterMois, formaterMontant } from "../../features/mon-argent/regles.ts";
+import type { Budget, Depense, MailSimule, Operation, PorteMonnaie, Recharge } from "../../features/mon-argent/types.ts";
 import { ErreurMetier } from "../erreurs.ts";
 import type { DemandeBudget, DemandeDecision, DemandeDepense, DemandeRecharge } from "../validation.ts";
 
@@ -16,9 +16,20 @@ type Etat = {
   operations: Operation[];
   budgets: Omit<Budget, "depense">[];
   depenses: Depense[];
+  /** Budgets déjà signalés : un seul mail par budget, donc par catégorie et par mois. */
+  budgetsSignales: string[];
+  mails: MailSimule[];
 };
 
-const etatInitial = (): Etat => ({ solde: 0, recharges: [], operations: [], budgets: [], depenses: [] });
+const etatInitial = (): Etat => ({
+  solde: 0,
+  recharges: [],
+  operations: [],
+  budgets: [],
+  depenses: [],
+  budgetsSignales: [],
+  mails: []
+});
 
 // `globalThis` : Next.js charge ce module une fois par route, l'état doit rester commun.
 const memoire = globalThis as unknown as { __esfDemo?: Etat };
@@ -55,6 +66,23 @@ const avecDepense = (budget: Omit<Budget, "depense">): Budget => ({
     .depenses.filter(d => estComptee(d) && d.categorie === budget.categorie && d.date.startsWith(budget.mois))
     .reduce((total, d) => total + d.montant, 0)
 });
+
+/** À appeler après chaque changement de budget ou de dépense confirmée. */
+function signalerDepassements() {
+  for (const budget of etat().budgets.map(avecDepense)) {
+    const { niveau, reste } = etatBudget(budget);
+    if (niveau !== "DEPASSE" || etat().budgetsSignales.includes(budget.id)) continue;
+    etat().budgetsSignales.push(budget.id);
+    etat().mails.push({
+      id: budget.id,
+      destinataire: "awa@example.com",
+      objet: `Votre budget ${budget.categorie} est dépassé`,
+      texte:
+        `Vous avez dépensé ${formaterMontant(budget.depense)} sur ${formaterMontant(budget.montant)} ` +
+        `en ${formaterMois(budget.mois)}, soit ${formaterMontant(-reste)} de trop.`
+    });
+  }
+}
 
 const introuvable = () => new ErreurMetier(404, "INTROUVABLE", "Élément introuvable.");
 
@@ -103,6 +131,7 @@ export async function creerBudget(demande: DemandeBudget): Promise<Budget> {
   }
   const budget = { id: crypto.randomUUID(), ...demande };
   etat().budgets.push(budget);
+  signalerDepassements();
   return avecDepense(budget);
 }
 
@@ -110,6 +139,7 @@ export async function modifierBudget(id: string, montant: number): Promise<Budge
   const budget = etat().budgets.find(b => b.id === id);
   if (!budget) throw introuvable();
   budget.montant = montant;
+  signalerDepassements();
   return avecDepense(budget);
 }
 
@@ -126,6 +156,7 @@ export async function creerDepense(demande: DemandeDepense): Promise<Depense> {
     numeroCommande: null
   };
   etat().depenses.unshift(depense);
+  signalerDepassements();
   return depense;
 }
 
@@ -137,7 +168,16 @@ export async function deciderDepense(id: string, { decision, categorie }: Demand
   }
   depense.statut = decision === "CONFIRMER" ? "ENREGISTREE" : "REJETEE";
   if (categorie) depense.categorie = categorie;
+  signalerDepassements();
   return depense;
+}
+
+export async function lireMails(): Promise<MailSimule[]> {
+  return etat().mails;
+}
+
+export async function fermerMails(): Promise<void> {
+  etat().mails = [];
 }
 
 export async function reinitialiser(): Promise<void> {

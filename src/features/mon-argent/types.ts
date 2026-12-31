@@ -51,6 +51,9 @@ export type Budget = {
   depense: number;
 };
 
+/** Mail de dépassement montré à l'écran en démonstration. Aucun mail ne part. */
+export type MailSimule = { id: string; destinataire: string; objet: string; texte: string };
+
 /** États du diagramme d'états-transitions « Dépense ». */
 export type StatutDepense = "PROPOSEE" | "ENREGISTREE" | "JUSTIFIEE" | "REJETEE" | "PREVISIONNELLE";
 export type Depense = {

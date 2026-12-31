@@ -2,7 +2,7 @@
 /** Accès des écrans au BFF. Le navigateur n'appelle ni le Kernel ni esf-api. */
 import { useMutation, useQuery, useQueryClient, type MutateOptions } from "@tanstack/react-query";
 import { useRef } from "react";
-import type { Budget, Categorie, Depense, Operateur, Operation, PorteMonnaie, Recharge } from "./types";
+import type { Budget, Categorie, Depense, MailSimule, Operateur, Operation, PorteMonnaie, Recharge } from "./types";
 
 const RACINE = "/api/mon-argent";
 
@@ -100,5 +100,8 @@ export const useDecider = () =>
     appeler<Depense>(`/depenses/${encodeURIComponent(id)}/decision`, "POST", demande)
   );
 
+export const useMailsSimules = () =>
+  useQuery({ queryKey: ["mails-simules"], queryFn: () => appeler<MailSimule[]>("/demo") });
+
 export const useDemo = () =>
-  useEnvoi((action: "REINITIALISER" | "SIMULER_ACHAT") => appeler<{ message: string }>("/demo", "POST", { action }));
+  useEnvoi((action: "REINITIALISER" | "SIMULER_ACHAT" | "FERMER_MAILS") => appeler<{ message: string }>("/demo", "POST", { action }));

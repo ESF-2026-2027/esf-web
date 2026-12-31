@@ -10,6 +10,8 @@ ESF_DONNEES=demo npm run dev     # puis http://localhost:3000/mon-argent
 
 Les données sont fictives, étiquetées à l'écran, communes à tous les visiteurs et perdues au redémarrage du serveur. Le bouton « Simuler un achat » remplace le paiement eShop en attendant son branchement.
 
+Quand un budget est dépassé, le mail qui partirait en réel s'affiche avec la mention « Mail et notification simulés », une seule fois par budget. L'envoi réel n'est pas fait : il reviendrait à esf-api, par `POST /api/notifications/deliveries` du Kernel (canaux `EMAIL` et `IN_APP`), si notre application y a droit.
+
 ## Ce que chaque partie doit fournir
 
 | Partie | Besoin |

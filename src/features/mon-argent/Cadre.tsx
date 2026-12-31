@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { ErreurApi } from "./api";
+import { MailsSimules } from "./MailsSimules";
 
 const ContexteDemo = createContext(false);
 export const useModeDemo = () => useContext(ContexteDemo);
@@ -51,6 +52,7 @@ export function Cadre({ demo, children }: { demo: boolean; children: ReactNode }
               </Link>
             ))}
           </nav>
+          {demo && <MailsSimules />}
           {children}
         </main>
       </QueryClientProvider>
