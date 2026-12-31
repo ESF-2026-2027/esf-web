@@ -1,0 +1,11 @@
+export { organizationClient } from "./organizationClient";
+export { hrmClient } from "./hrmClient";
+export { educationClient } from "./educationClient";
+export { authClient } from "./authClient";
+export { actorClient } from "./actorClient";
+export { rolesClient } from "./rolesClient";
+export { fileClient } from "./fileClient";
+export { productClient } from "./productClient";
+export { salesClient } from "./salesClient";
+export { paymentClient } from "./paymentClient";
+export { inventoryClient } from "./inventoryClient";
