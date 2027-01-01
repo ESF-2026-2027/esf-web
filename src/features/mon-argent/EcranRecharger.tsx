@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, ErrorNote, Field, Heading, Loading, Tag } from "@/components/ui";
+import { Button, Card, ErrorNote, Field, FieldSelect, Heading, Loading, Tag } from "@/components/ui";
 import { useRecharger, useSuiviRecharge } from "./api";
 import { useModeDemo } from "./Cadre";
 import { formaterMontant, lireMontant, normaliserTelephone } from "./regles";
@@ -24,7 +24,7 @@ export function EcranRecharger({ suivi }: { suivi: string | null }) {
   return (
     <>
       <Heading title="Recharger" description="Ajoutez de l'argent par mobile money" />
-      <div className="card stack narrow">{suivi ? <Suivi key={suivi} id={suivi} /> : <Formulaire />}</div>
+      <Card className="stack narrow">{suivi ? <Suivi key={suivi} id={suivi} /> : <Formulaire />}</Card>
     </>
   );
 }
@@ -37,17 +37,19 @@ function Formulaire() {
   const [operateur, setOperateur] = useState<Operateur>("MTN");
   const [telephone, setTelephone] = useState("");
   const [simulerEchec, setSimulerEchec] = useState(false);
-  const [erreur, setErreur] = useState<{ champ: "montant" | "telephone"; message: string } | null>(null);
+  const [erreurs, setErreurs] = useState<{ montant?: string; telephone?: string }>({});
   // La clé reste la même tant que la saisie ne change pas : renvoyer après une coupure ne crédite pas deux fois.
   const envoi = useRef({ saisie: "", cle: "" });
 
   function soumettre(evenement: FormEvent) {
     evenement.preventDefault();
     const valeur = lireMontant(montant);
-    if (valeur === null) return setErreur({ champ: "montant", message: "Indiquez un montant entier, supérieur à 0 FCFA." });
     const numero = normaliserTelephone(telephone);
-    if (!numero) return setErreur({ champ: "telephone", message: "Indiquez un numéro mobile à 9 chiffres, par exemple 6 70 00 00 00." });
-    setErreur(null);
+    setErreurs({
+      montant: valeur === null ? "Indiquez un montant entier, supérieur à 0 FCFA." : undefined,
+      telephone: numero ? undefined : "Indiquez un numéro mobile à 9 chiffres, par exemple 6 70 00 00 00."
+    });
+    if (valeur === null || !numero) return;
     const saisie = [valeur, operateur, numero, simulerEchec].join("|");
     if (envoi.current.saisie !== saisie) envoi.current = { saisie, cle: nouvelleCle() };
     recharger.mutate(
@@ -58,39 +60,36 @@ function Formulaire() {
 
   return (
     <form className="stack" noValidate onSubmit={soumettre}>
-      <Field label="Montant (FCFA)">
-        <input
-          inputMode="numeric"
-          autoComplete="off"
-          placeholder="50 000"
-          value={montant}
-          onChange={e => setMontant(e.target.value)}
-          aria-invalid={erreur?.champ === "montant"}
-        />
-      </Field>
-      <Field label="Opérateur">
-        <select value={operateur} onChange={e => setOperateur(e.target.value as Operateur)}>
-          <option value="MTN">MTN Mobile Money</option>
-          <option value="ORANGE">Orange Money</option>
-        </select>
-      </Field>
-      <Field label="Numéro de téléphone" hint="Vous recevrez une demande de confirmation sur ce numéro.">
-        <input
-          type="tel"
-          autoComplete="tel"
-          placeholder="6 70 00 00 00"
-          value={telephone}
-          onChange={e => setTelephone(e.target.value)}
-          aria-invalid={erreur?.champ === "telephone"}
-        />
-      </Field>
+      <Field
+        label="Montant (FCFA)"
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder="50 000"
+        value={montant}
+        onChange={e => setMontant(e.target.value)}
+        error={erreurs.montant}
+      />
+      <FieldSelect label="Opérateur" value={operateur} onChange={e => setOperateur(e.target.value as Operateur)}>
+        <option value="MTN">MTN Mobile Money</option>
+        <option value="ORANGE">Orange Money</option>
+      </FieldSelect>
+      <Field
+        label="Numéro de téléphone"
+        hint="Vous recevrez une demande de confirmation sur ce numéro."
+        type="tel"
+        autoComplete="tel"
+        placeholder="6 70 00 00 00"
+        value={telephone}
+        onChange={e => setTelephone(e.target.value)}
+        error={erreurs.telephone}
+      />
       {demo && (
         <label className="check-field">
           <input type="checkbox" checked={simulerEchec} onChange={e => setSimulerEchec(e.target.checked)} />
           Simuler un échec (démonstration)
         </label>
       )}
-      {(erreur || recharger.error) && <ErrorNote message={erreur?.message ?? recharger.error?.message ?? ""} />}
+      {recharger.error && <ErrorNote message={recharger.error.message} />}
       <Button type="submit" disabled={recharger.isPending || recharger.isSuccess}>
         {recharger.isPending ? "Envoi…" : "Recharger"}
       </Button>

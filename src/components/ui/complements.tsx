@@ -1,16 +1,10 @@
-/** Composants de la maquette ESF v8 utiles à « Mon argent ». Styles : src/theme/esf.css. */
+/** Éléments de la maquette ESF v8 absents des composants communs. Styles : src/theme/esf.css. */
 import { Inbox, TriangleAlert, type LucideIcon } from "lucide-react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useId, type ReactNode, type SelectHTMLAttributes } from "react";
+import { Alert } from "./Alert";
+import { Button } from "./Button";
 
 export type Ton = "blue" | "green" | "gold" | "red";
-
-export function Button({
-  variant = "primary",
-  className = "",
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "text" }) {
-  return <button type="button" className={`btn btn-${variant} ${className}`} {...props} />;
-}
 
 export function Tag({ children, tone = "blue", icon: Icone }: { children: ReactNode; tone?: Ton; icon?: LucideIcon }) {
   return (
@@ -53,15 +47,17 @@ export function Loading({ text = "Chargement…" }: { text?: string }) {
 
 export function ErrorNote({ message, retry }: { message: string; retry?: () => void }) {
   return (
-    <div className="error" role="alert">
-      <TriangleAlert size={18} aria-hidden="true" />
-      <span>{message}</span>
-      {retry && (
-        <Button variant="secondary" onClick={retry}>
-          Réessayer
-        </Button>
-      )}
-    </div>
+    <Alert tone="danger">
+      <span className="alert-line">
+        <TriangleAlert size={18} aria-hidden="true" />
+        <span>{message}</span>
+        {retry && (
+          <Button variant="secondary" onClick={retry}>
+            Réessayer
+          </Button>
+        )}
+      </span>
+    </Alert>
   );
 }
 
@@ -82,12 +78,15 @@ export function Bar({ value, label, color = "blue" }: { value: number; label: st
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/** Liste déroulante, sur le modèle de `Field` qui ne gère que les `<input>`. */
+export function FieldSelect({ label, id, children, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
+  const auto = useId();
   return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
-      {hint && <small>{hint}</small>}
-    </label>
+    <div className="ui-field">
+      <label htmlFor={id ?? auto}>{label}</label>
+      <select id={id ?? auto} {...props}>
+        {children}
+      </select>
+    </div>
   );
 }

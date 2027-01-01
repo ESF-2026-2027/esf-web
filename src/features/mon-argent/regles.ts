@@ -90,6 +90,26 @@ export function totalCompte(depenses: Depense[], mois?: string): number {
     .reduce((total, depense) => total + depense.montant, 0);
 }
 
+/** UC-23 : même montant et même jour qu'une dépense déjà connue. Une dépense rejetée ne compte pas. */
+export const doublonProbable = (depenses: Depense[], { montant, date }: Pick<Depense, "montant" | "date">) =>
+  depenses.find(depense => depense.statut !== "REJETEE" && depense.montant === montant && depense.date === date);
+
+const sansAccents = (texte: string) => texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+export type FiltresDepenses = { mois: string; categorie: string; source: string; texte: string };
+
+/** UC-25 : un filtre vide ne retient rien. La recherche ignore les accents et les majuscules. */
+export function filtrerDepenses(depenses: Depense[], { mois, categorie, source, texte }: FiltresDepenses): Depense[] {
+  const cherche = sansAccents(texte.trim());
+  return depenses.filter(
+    depense =>
+      (!mois || depense.date.startsWith(mois)) &&
+      (!categorie || depense.categorie === categorie) &&
+      (!source || depense.source === source) &&
+      (!cherche || sansAccents(`${depense.libelle} ${depense.numeroCommande ?? ""}`).includes(cherche))
+  );
+}
+
 export function filtrerOperations(operations: Operation[], type: string, mois: string): Operation[] {
   return operations.filter(
     operation => (!type || operation.type === type) && (!mois || moisDe(operation.date) === mois)

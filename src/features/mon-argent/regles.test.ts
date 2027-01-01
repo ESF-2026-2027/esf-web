@@ -4,7 +4,9 @@ import {
   aujourdhui,
   dateValide,
   decalerMois,
+  doublonProbable,
   etatBudget,
+  filtrerDepenses,
   filtrerOperations,
   formaterMontant,
   lireMontant,
@@ -70,4 +72,31 @@ test("l'historique se filtre par type et par mois", () => {
   assert.deepEqual(filtrerOperations(operations, "", "").map(o => o.id), ["a", "b"]);
   assert.deepEqual(filtrerOperations(operations, "PAIEMENT", "").map(o => o.id), ["b"]);
   assert.deepEqual(filtrerOperations(operations, "PAIEMENT", "2027-01"), []);
+});
+
+const achat = (id: string, champs: Partial<Depense> = {}): Depense => ({
+  id, libelle: "Écran de bureau", categorie: "Équipement", montant: 15_000, date: "2027-01-05",
+  source: "MANUELLE", statut: "ENREGISTREE", numeroCommande: null, ...champs
+});
+
+test("un doublon probable a le même montant et le même jour, et n'a pas été rejeté", () => {
+  const connues = [achat("a", { statut: "REJETEE" }), achat("b", { statut: "PROPOSEE", montant: 2_500 })];
+  assert.equal(doublonProbable(connues, { montant: 2_500, date: "2027-01-05" })?.id, "b");
+  assert.equal(doublonProbable(connues, { montant: 15_000, date: "2027-01-05" }), undefined);
+  assert.equal(doublonProbable(connues, { montant: 2_500, date: "2027-01-06" }), undefined);
+});
+
+test("les filtres de dépenses se combinent, et la recherche ignore accents et majuscules", () => {
+  const depenses = [
+    achat("a"),
+    achat("b", { source: "ESHOP", numeroCommande: "CMD-42" }),
+    achat("c", { libelle: "Taxi", categorie: "Transport", date: "2026-12-30" })
+  ];
+  const ids = (filtres: Partial<Parameters<typeof filtrerDepenses>[1]>) =>
+    filtrerDepenses(depenses, { mois: "", categorie: "", source: "", texte: "", ...filtres }).map(d => d.id).join("");
+  assert.equal(ids({}), "abc");
+  assert.equal(ids({ texte: " ECRAN " }), "ab");
+  assert.equal(ids({ texte: "cmd-42" }), "b");
+  assert.equal(ids({ texte: "ecran", source: "MANUELLE" }), "a");
+  assert.equal(ids({ mois: "2026-12", categorie: "Transport" }), "c");
 });

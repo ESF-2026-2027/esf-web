@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Empty, ErrorNote, Field, Heading, Loading } from "@/components/ui";
+import { Card, Empty, ErrorNote, FieldSelect, Heading, Loading } from "@/components/ui";
 import { useOperations } from "./api";
 import { ChoixMois, ListeOperations } from "./elements";
 import { filtrerOperations } from "./regles";
@@ -14,15 +14,13 @@ export function EcranHistorique() {
   return (
     <>
       <Heading title="Historique" description="Recharges et paiements de votre porte-monnaie" />
-      <section className="card stack">
+      <Card className="stack">
         <div className="filters">
-          <Field label="Type">
-            <select value={type} onChange={e => setType(e.target.value)}>
-              <option value="">Tous</option>
-              <option value="RECHARGE">Recharges</option>
-              <option value="PAIEMENT">Paiements</option>
-            </select>
-          </Field>
+          <FieldSelect label="Type" value={type} onChange={e => setType(e.target.value)}>
+            <option value="">Tous</option>
+            <option value="RECHARGE">Recharges</option>
+            <option value="PAIEMENT">Paiements</option>
+          </FieldSelect>
           <ChoixMois label="Mois" valeur={mois} changer={setMois} tous />
         </div>
         {operations.error ? (
@@ -34,7 +32,7 @@ export function EcranHistorique() {
         ) : (
           <Empty text={operations.data.length ? "Aucune opération pour ces filtres." : "Aucune opération."} />
         )}
-      </section>
+      </Card>
     </>
   );
 }

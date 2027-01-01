@@ -20,7 +20,7 @@ Quand un budget est dépassé, le mail qui partirait en réel s'affiche avec la 
 | esf-api | Les routes de [contrat-budgets-depenses.yaml](contrat-budgets-depenses.yaml), avec `ESF_API_URL` renseignée. |
 | Mise en page commune | Un lien vers `/mon-argent`. Les onglets sont dans `src/features/mon-argent/Cadre.tsx`. |
 | Paiement eShop | Appeler `POST /depenses/commande` d'esf-api : la dépense apparaît alors « à confirmer ». |
-| Composants visuels | `src/components/ui.tsx` et `src/theme/esf.css` viennent de la maquette v8. Les styles sont limités à `.esf`. |
+| Composants visuels | `src/components/ui/` contient les composants communs de Prisca, sans modification, et `complements.tsx` pour le reste de la maquette v8. Les styles de `src/theme/esf.css` sont limités à `.esf`. |
 
 ## À vérifier avec un vrai compte du Kernel
 

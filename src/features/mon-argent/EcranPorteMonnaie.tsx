@@ -1,7 +1,7 @@
 "use client";
 import { Clock3, Plus } from "lucide-react";
 import Link from "next/link";
-import { Empty, ErrorNote, Heading, Loading } from "@/components/ui";
+import { Card, Empty, ErrorNote, Heading, Loading } from "@/components/ui";
 import { useOperations, usePorteMonnaie } from "./api";
 import { ListeOperations } from "./elements";
 import { formaterMontant } from "./regles";
@@ -15,7 +15,7 @@ export function EcranPorteMonnaie() {
       <Heading title="Porte-monnaie" description="Votre argent disponible et vos dernières opérations" />
       <div className="stack">
         {porteMonnaie.data ? (
-          <section className="card balance split" aria-label="Solde">
+          <Card className="balance split" aria-label="Solde">
             <div>
               <p>Solde disponible</p>
               <strong>{formaterMontant(porteMonnaie.data.solde)}</strong>
@@ -23,11 +23,11 @@ export function EcranPorteMonnaie() {
             <Link className="btn" href="/mon-argent/recharger">
               <Plus size={18} aria-hidden="true" /> Recharger
             </Link>
-          </section>
+          </Card>
         ) : porteMonnaie.error ? null : (
-          <div className="card">
+          <Card>
             <Loading text="Lecture du solde…" />
-          </div>
+          </Card>
         )}
         {porteMonnaie.error && (
           <ErrorNote
@@ -43,7 +43,7 @@ export function EcranPorteMonnaie() {
             Recharge de {formaterMontant(recharge.montant)} en attente de confirmation. Suivre
           </Link>
         ))}
-        <section className="card stack">
+        <Card className="stack">
           <div className="split">
             <h2>Dernières opérations</h2>
             <Link className="btn btn-text" href="/mon-argent/historique">
@@ -59,7 +59,7 @@ export function EcranPorteMonnaie() {
           ) : (
             <Empty text="Aucune opération. Rechargez votre porte-monnaie pour commencer." />
           )}
-        </section>
+        </Card>
       </div>
     </>
   );

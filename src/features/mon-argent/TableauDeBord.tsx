@@ -2,7 +2,7 @@
 import { ReceiptText, TriangleAlert, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button, Empty, ErrorNote, Heading, Loading } from "@/components/ui";
+import { Alert, Button, Card, Empty, ErrorNote, Heading, Loading } from "@/components/ui";
 import { useBudgets, useDemo, useDepenses, usePorteMonnaie } from "./api";
 import { useModeDemo } from "./Cadre";
 import { DepenseProposee, EtatDuBudget } from "./elements";
@@ -88,7 +88,7 @@ export function TableauDeBord() {
           </section>
         )}
 
-        <section className="card stack">
+        <Card className="stack">
           <div className="split">
             <h2>Budgets proches de la limite</h2>
             <Link className="btn btn-text" href="/mon-argent/budgets">
@@ -108,7 +108,7 @@ export function TableauDeBord() {
               <Empty text={duMois.length ? "Aucun budget n'atteint 80 %." : "Aucun budget ce mois-ci."} />
             )
           )}
-        </section>
+        </Card>
         {demo && <OutilsDemo />}
       </div>
     </>
@@ -118,7 +118,7 @@ export function TableauDeBord() {
 function OutilsDemo() {
   const action = useDemo();
   return (
-    <section className="card stack" aria-label="Outils de démonstration">
+    <Card className="stack" aria-label="Outils de démonstration">
       <h2>Démonstration</h2>
       <p>L&apos;achat de 15 000 FCFA remplace le paiement eShop tant qu&apos;il n&apos;est pas branché.</p>
       <div className="actions">
@@ -130,11 +130,7 @@ function OutilsDemo() {
         </Button>
       </div>
       {action.error && <ErrorNote message={action.error.message} />}
-      {action.data && (
-        <p className="note success" role="status">
-          {action.data.message}
-        </p>
-      )}
-    </section>
+      {action.data && <Alert tone="success">{action.data.message}</Alert>}
+    </Card>
   );
 }

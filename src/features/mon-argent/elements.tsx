@@ -1,7 +1,7 @@
 "use client";
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, Clock3, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
-import { Bar, Button, ErrorNote, Field, Tag, type Ton } from "@/components/ui";
+import { Alert, Bar, Button, ErrorNote, FieldSelect, Tag, type Ton } from "@/components/ui";
 import { useDecider } from "./api";
 import { decalerMois, etatBudget, formaterDate, formaterMois, formaterMontant, moisCourant, type NiveauBudget } from "./regles";
 import { CATEGORIES, type Budget, type Categorie, type Depense, type Operation, type StatutDepense } from "./types";
@@ -15,13 +15,11 @@ export const Montant = ({ valeur, signe = false }: { valeur: number; signe?: boo
 
 export function ChoixCategorie({ valeur, changer }: { valeur: Categorie; changer: (categorie: Categorie) => void }) {
   return (
-    <Field label="Catégorie">
-      <select value={valeur} onChange={e => changer(e.target.value as Categorie)}>
-        {CATEGORIES.map(categorie => (
-          <option key={categorie}>{categorie}</option>
-        ))}
-      </select>
-    </Field>
+    <FieldSelect label="Catégorie" value={valeur} onChange={e => changer(e.target.value as Categorie)}>
+      {CATEGORIES.map(categorie => (
+        <option key={categorie}>{categorie}</option>
+      ))}
+    </FieldSelect>
   );
 }
 
@@ -43,16 +41,14 @@ export function ChoixMois({
   const courant = moisCourant();
   const mois = Array.from({ length: 12 + futurs }, (_, rang) => decalerMois(courant, futurs - rang));
   return (
-    <Field label={label}>
-      <select value={valeur} onChange={e => changer(e.target.value)}>
-        {tous && <option value="">Tous les mois</option>}
-        {mois.map(m => (
-          <option key={m} value={m}>
-            {formaterMois(m)}
-          </option>
-        ))}
-      </select>
-    </Field>
+    <FieldSelect label={label} value={valeur} onChange={e => changer(e.target.value)}>
+      {tous && <option value="">Tous les mois</option>}
+      {mois.map(m => (
+        <option key={m} value={m}>
+          {formaterMois(m)}
+        </option>
+      ))}
+    </FieldSelect>
   );
 }
 
@@ -123,6 +119,27 @@ export function EtatDuBudget({ budget }: { budget: Budget }) {
       </div>
     </>
   );
+}
+
+/** UC-23 et UC-24 : avertit dès 80 %, à côté des dépenses qui viennent de changer le budget. */
+export function AlertesBudget({ budgets, mois }: { budgets: Budget[]; mois: string }) {
+  return budgets
+    .filter(budget => !mois || budget.mois === mois)
+    .map(budget => ({ budget, ...etatBudget(budget) }))
+    .filter(({ niveau }) => niveau !== "NORMAL")
+    .map(({ budget, niveau, reste, pourcentage }) => (
+      <Alert
+        key={budget.id}
+        tone={niveau === "ALERTE" ? "warning" : "danger"}
+        title={`Budget ${budget.categorie}, ${formaterMois(budget.mois)} :`}
+      >
+        {niveau === "DEPASSE"
+          ? `dépassé de ${formaterMontant(-reste)}.`
+          : niveau === "EPUISE"
+            ? "épuisé."
+            : `${pourcentage} % consommé, reste ${formaterMontant(reste)}.`}
+      </Alert>
+    ));
 }
 
 export const STATUTS_DEPENSE: Record<StatutDepense, { nom: string; ton: Ton }> = {

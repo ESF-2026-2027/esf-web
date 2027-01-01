@@ -1,6 +1,6 @@
 "use client";
 import { Mail } from "lucide-react";
-import { Button, Tag } from "@/components/ui";
+import { Button, Card, Tag } from "@/components/ui";
 import { useDemo, useMailsSimules } from "./api";
 
 /** Mail de dépassement (ESF-187), montré au lieu d'être envoyé. Affiché en démonstration seulement. */
@@ -9,7 +9,7 @@ export function MailsSimules() {
   const demo = useDemo();
   if (!mails.data?.length) return null;
   return (
-    <section className="card stack mail" role="status" aria-label="Mail et notification simulés">
+    <Card className="stack mail" role="status" aria-label="Mail et notification simulés">
       <Tag tone="gold" icon={Mail}>
         Mail et notification simulés : rien n&apos;a été envoyé
       </Tag>
@@ -27,6 +27,6 @@ export function MailsSimules() {
           Fermer
         </Button>
       </div>
-    </section>
+    </Card>
   );
 }

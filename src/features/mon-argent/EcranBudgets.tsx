@@ -1,9 +1,9 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { Button, Empty, ErrorNote, Field, Heading, Loading } from "@/components/ui";
+import { Alert, Button, Card, Empty, ErrorNote, Field, Heading, Loading } from "@/components/ui";
 import { useBudgets, useCreerBudget, useModifierBudget } from "./api";
 import { ChoixCategorie, ChoixMois, EtatDuBudget } from "./elements";
-import { formaterMois, lireMontant, moisCourant } from "./regles";
+import { formaterMois, formaterMontant, lireMontant, moisCourant } from "./regles";
 import { CATEGORIES, type Budget, type Categorie } from "./types";
 
 const MONTANT_INVALIDE = "Indiquez un montant entier, supérieur à 0 FCFA.";
@@ -17,25 +17,25 @@ export function EcranBudgets() {
       <Heading title="Budgets" description="Une enveloppe par catégorie et par mois. Un budget dépassé avertit, sans bloquer un achat." />
       <div className="detail-grid">
         <section className="stack" aria-label="Budgets du mois">
-          <div className="card">
+          <Card>
             <ChoixMois label="Mois affiché" valeur={mois} changer={setMois} futurs={6} />
-          </div>
+          </Card>
           {budgets.error && <ErrorNote message={budgets.error.message} retry={() => budgets.refetch()} />}
           {budgets.isPending ? (
-            <div className="card">
+            <Card>
               <Loading />
-            </div>
+            </Card>
           ) : liste.length ? (
             liste.map(budget => <CarteBudget key={budget.id} budget={budget} />)
           ) : (
             !budgets.error && (
-              <div className="card">
+              <Card>
                 <Empty text={`Aucun budget pour ${formaterMois(mois)}. Créez votre première enveloppe.`} />
-              </div>
+              </Card>
             )
           )}
         </section>
-        <CreationBudget key={mois} mois={mois} suivre={setMois} />
+        <CreationBudget key={mois} budgets={budgets.data ?? []} mois={mois} suivre={setMois} />
       </div>
     </>
   );
@@ -63,10 +63,15 @@ function CarteBudget({ budget }: { budget: Budget }) {
         </Button>
       ) : (
         <form className="stack" noValidate onSubmit={soumettre}>
-          <Field label="Nouveau montant (FCFA)">
-            <input autoFocus inputMode="numeric" value={saisie} onChange={e => setSaisie(e.target.value)} aria-invalid={!!erreur} />
-          </Field>
-          {(erreur || modifier.error) && <ErrorNote message={erreur || modifier.error?.message || ""} />}
+          <Field
+            label="Nouveau montant (FCFA)"
+            autoFocus
+            inputMode="numeric"
+            value={saisie}
+            onChange={e => setSaisie(e.target.value)}
+            error={erreur}
+          />
+          {modifier.error && <ErrorNote message={modifier.error.message} />}
           <div className="actions">
             <Button type="submit" disabled={modifier.isPending}>
               Enregistrer
@@ -88,41 +93,83 @@ function CarteBudget({ budget }: { budget: Budget }) {
   );
 }
 
-function CreationBudget({ mois: moisInitial, suivre }: { mois: string; suivre: (mois: string) => void }) {
+type Creation = { budgets: Budget[]; mois: string; suivre: (mois: string) => void };
+
+/** UC-28 : si le budget existe déjà, on propose de le modifier au lieu de refuser. */
+function CreationBudget({ budgets, mois: moisInitial, suivre }: Creation) {
   const creer = useCreerBudget();
+  const modifier = useModifierBudget();
   const [categorie, setCategorie] = useState<Categorie>(CATEGORIES[0]);
   const [mois, setMois] = useState(moisInitial);
   const [montant, setMontant] = useState("");
   const [erreur, setErreur] = useState("");
+  // Saisie pour laquelle la modification est proposée : la changer retire la proposition.
+  const [proposee, setProposee] = useState("");
+  const saisie = [categorie, mois, montant].join("|");
+  const valeur = lireMontant(montant);
+  const existant = budgets.find(budget => budget.categorie === categorie && budget.mois === mois);
+
+  const terminer = () => {
+    setMontant("");
+    suivre(mois);
+  };
 
   function soumettre(evenement: FormEvent) {
     evenement.preventDefault();
-    const valeur = lireMontant(montant);
     if (valeur === null) return setErreur(MONTANT_INVALIDE);
     setErreur("");
-    creer.mutate(
-      { categorie, mois, montant: valeur },
-      {
-        onSuccess: () => {
-          setMontant("");
-          suivre(mois);
-        }
-      }
-    );
+    if (existant) return setProposee(saisie);
+    creer.mutate({ categorie, mois, montant: valeur }, { onSuccess: terminer });
   }
 
+  const remplacement = proposee === saisie && existant && valeur !== null ? { existant, valeur } : null;
+  const echec = creer.error ?? modifier.error;
+
   return (
-    <form className="card stack" noValidate onSubmit={soumettre}>
-      <h2>Créer un budget</h2>
-      <ChoixCategorie valeur={categorie} changer={setCategorie} />
-      <ChoixMois label="Mois" valeur={mois} changer={setMois} futurs={6} />
-      <Field label="Montant (FCFA)">
-        <input inputMode="numeric" autoComplete="off" placeholder="18 000" value={montant} onChange={e => setMontant(e.target.value)} />
-      </Field>
-      {(erreur || creer.error) && <ErrorNote message={erreur || creer.error?.message || ""} />}
-      <Button type="submit" disabled={creer.isPending}>
-        {creer.isPending ? "Enregistrement…" : "Enregistrer le budget"}
-      </Button>
-    </form>
+    <Card className="stack" heading="Créer un budget">
+      <form className="stack" noValidate onSubmit={soumettre}>
+        <ChoixCategorie valeur={categorie} changer={setCategorie} />
+        <ChoixMois label="Mois" valeur={mois} changer={setMois} futurs={6} />
+        <Field
+          label="Montant (FCFA)"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="18 000"
+          value={montant}
+          onChange={e => setMontant(e.target.value)}
+          error={erreur}
+        />
+        {remplacement && (
+          <Alert tone="warning">
+            <div className="stack">
+              <p>
+                Un budget de {formaterMontant(remplacement.existant.montant)} existe déjà pour {categorie} en{" "}
+                {formaterMois(mois)}. Voulez-vous le modifier ?
+              </p>
+              <div className="actions">
+                <Button
+                  disabled={modifier.isPending}
+                  onClick={() =>
+                    modifier.mutate(
+                      { id: remplacement.existant.id, montant: remplacement.valeur },
+                      { onSuccess: terminer }
+                    )
+                  }
+                >
+                  Passer à {formaterMontant(remplacement.valeur)}
+                </Button>
+                <Button variant="secondary" onClick={() => setProposee("")}>
+                  Garder l&apos;ancien
+                </Button>
+              </div>
+            </div>
+          </Alert>
+        )}
+        {echec && <ErrorNote message={echec.message} />}
+        <Button type="submit" disabled={creer.isPending || remplacement !== null}>
+          {creer.isPending ? "Enregistrement…" : "Enregistrer le budget"}
+        </Button>
+      </form>
+    </Card>
   );
 }
