@@ -1,19 +1,15 @@
 "use client";
-import { Check, Clock3, Paperclip, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { Button, Empty, ErrorNote, Field, Heading, Tag } from "@/components/ui";
-import { ChoixCategorie, Montant } from "@/features/mon-argent/elements";
-import { formaterDate, formaterMontant, lireMontant } from "@/features/mon-argent/regles";
+import { Button, Empty, ErrorNote, Field, Heading } from "@/components/ui";
+import { ChoixCategorie } from "@/features/mon-argent/elements";
+import { formaterMontant, lireMontant } from "@/features/mon-argent/regles";
 import type { Categorie } from "@/features/mon-argent/types";
+import { envoyer, messageDe } from "./api";
+import { ResumeDepense } from "./elements";
 import { FORMATS_RECU, refusRecu } from "./recu";
 import type { DepenseEmploye } from "./types";
-
-const STATUTS = {
-  A_VALIDER: { nom: "À valider", ton: "gold", icone: Clock3 },
-  APPROUVEE: { nom: "Approuvée", ton: "green", icone: Check },
-  REJETEE: { nom: "Rejetée", ton: "red", icone: X }
-} as const;
 
 type Props = { espace: { id: string; nom: string }; depenses: DepenseEmploye[] };
 
@@ -47,7 +43,9 @@ export function EcranDepensesEmploye({ espace, depenses }: Props) {
           {depenses.length ? (
             <ul className="list">
               {depenses.map(depense => (
-                <Ligne key={depense.id} depense={depense} />
+                <li className="row ligne-depense" key={depense.id}>
+                  <ResumeDepense depense={depense} />
+                </li>
               ))}
             </ul>
           ) : (
@@ -56,30 +54,6 @@ export function EcranDepensesEmploye({ espace, depenses }: Props) {
         </section>
       </div>
     </>
-  );
-}
-
-function Ligne({ depense }: { depense: DepenseEmploye }) {
-  const { nom, ton, icone } = STATUTS[depense.statut];
-  return (
-    <li className="row depense-employe">
-      <div className="split">
-        <strong>{depense.motif}</strong>
-        <Montant valeur={depense.montant} />
-      </div>
-      <div className="split">
-        <small>
-          {formaterDate(depense.soumiseLe)} · {depense.categorie}
-        </small>
-        <Tag tone={ton} icon={icone}>
-          {nom}
-        </Tag>
-      </div>
-      <small className="recu">
-        <Paperclip size={14} aria-hidden="true" /> {depense.recu ?? "Aucun reçu"}
-      </small>
-      {depense.motifRejet && <p className="error">Motif du rejet : {depense.motifRejet}</p>}
-    </li>
   );
 }
 
@@ -114,12 +88,9 @@ function Saisie({ espace, terminer }: { espace: string; terminer: (depense: Depe
     setEnvoi(true);
     setErreur(null);
     try {
-      const reponse = await fetch("/api/organisation/depenses", { method: "POST", body: formulaire });
-      const donnees = await reponse.json().catch(() => null);
-      if (reponse.ok && donnees) return terminer(donnees as DepenseEmploye);
-      setErreur({ message: donnees?.message ?? "Une erreur est survenue. Réessayez." });
-    } catch {
-      setErreur({ message: "Connexion impossible. Vérifiez votre réseau, puis réessayez." });
+      terminer(await envoyer<DepenseEmploye>("/depenses", formulaire));
+    } catch (echec) {
+      setErreur({ message: messageDe(echec) });
     } finally {
       verrou.current = false;
       setEnvoi(false);

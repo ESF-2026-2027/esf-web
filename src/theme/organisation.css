@@ -1,10 +1,14 @@
 /* Espace organisation. Couleurs et composants : esf.css. */
 .esf {
-  .note-demo { width: fit-content; margin-bottom: 20px; flex-wrap: nowrap; }
+  .note-demo { margin-bottom: 20px; }
   .note-demo svg { flex: none; }
-  .depense-employe { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; }
+  .note-demo span { flex: 1 1 200px; }
+  .ligne-depense { display: block; }
+  .depense-employe { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .depense-employe .split { flex-wrap: wrap; }
   .depense-employe strong { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-  .depense-employe > :last-child { margin-left: 0; }
-  .depense-employe .recu { display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
-  .depense-employe .recu svg { flex: none; }
+  .recu { display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; font-size: 14px; }
+  .recu svg { flex: none; }
+  .recu-lien { min-height: 44px; color: var(--blue); font-weight: 600; }
+  .recu-lien:hover { text-decoration: underline; }
 }

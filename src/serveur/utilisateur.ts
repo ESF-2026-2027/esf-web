@@ -37,13 +37,25 @@ const DEMO: Utilisateur = {
   ]
 };
 
+/** Employé de l'organisation d'Awa : la démonstration montre ainsi les deux côtés d'une même dépense. */
+const PAUL: Utilisateur = {
+  nom: "Paul",
+  espaces: [
+    PERSONNEL,
+    { id: "collectif-nova", nom: "Collectif Nova", type: "organisation", role: "Employé", profils: ["employe"] }
+  ]
+};
+
+/** Personne jouée en démonstration : « paul », sinon Awa. Sans effet hors du mode démonstration. */
+export const COOKIE_PERSONNE = "esf_demo_personne";
+
 /**
  * Utilisateur connecté, ou `null` pour un visiteur. SEUL endroit à modifier quand la connexion
  * sera prête : y lire le nom, les organisations et les rôles dans le Kernel. En attendant, une
  * session réelle n'ouvre que l'espace personnel, sans aucun rôle supposé.
  */
 export const lireUtilisateur = cache(async (): Promise<Utilisateur | null> => {
-  if (modeDemo()) return DEMO;
+  if (modeDemo()) return (await cookies()).get(COOKIE_PERSONNE)?.value === "paul" ? PAUL : DEMO;
   const jeton = (await cookies()).get(process.env.SESSION_COOKIE || "esf_session")?.value;
   return jeton ? { nom: "Mon compte", espaces: [PERSONNEL] } : null;
 });

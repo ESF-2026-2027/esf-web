@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { refusRecu, TAILLE_MAX_RECU } from "../../features/organisation/recu.ts";
-import { schemaDepenseEmploye } from "../validationOrganisation.ts";
+import { schemaDecisionResponsable, schemaDepenseEmploye } from "../validationOrganisation.ts";
 import * as demo from "./organisation.ts";
 
 const AWA = { organisation: "studio-mboa", employe: "Awa" };
@@ -52,4 +52,43 @@ test("le reçu est jugé sur son contenu et sa taille, pas sur son nom", async (
   assert.equal((await lire({ recu: "recu.jpg" })).success, false);
   assert.equal(refusRecu({ type: "image/jpeg", size: TAILLE_MAX_RECU }), null);
   assert.ok(refusRecu({ type: "image/heic", size: 10 }));
+});
+
+const RESPONSABLE = { organisation: "collectif-nova", employe: "Awa" };
+const PAUL = { organisation: "collectif-nova", employe: "Paul" };
+
+test("le responsable rejette avec un motif, et l'employé le lit", async () => {
+  const [depense] = await demo.lireDepensesOrganisation("collectif-nova");
+  await demo.deciderDepense(RESPONSABLE, depense.id, { decision: "REJETER", motif: "Reçu manquant" });
+  const [lue] = await demo.lireMesDepenses(PAUL);
+  assert.deepEqual([lue.id, lue.statut, lue.motifRejet], [depense.id, "REJETEE", "Reçu manquant"]);
+  await assert.rejects(demo.deciderDepense(RESPONSABLE, depense.id, { decision: "APPROUVER" }), { statut: 409 });
+});
+
+test("personne ne décide pour soi ni pour une autre organisation", async () => {
+  const mienne = await demo.soumettreDepense(RESPONSABLE, await schemaDepenseEmploye.parseAsync(saisie));
+  await assert.rejects(demo.deciderDepense(RESPONSABLE, mienne.id, { decision: "APPROUVER" }), { statut: 403 });
+  await assert.rejects(
+    demo.deciderDepense({ organisation: "studio-mboa", employe: "Mireille" }, mienne.id, { decision: "APPROUVER" }),
+    { statut: 404 }
+  );
+  assert.equal((await demo.lireMesDepenses(RESPONSABLE))[0].statut, "A_VALIDER");
+});
+
+test("un rejet sans motif est refusé", () => {
+  const lireDecision = (decision: object) => schemaDecisionResponsable.safeParse(decision).success;
+  assert.equal(lireDecision({ decision: "APPROUVER" }), true);
+  assert.equal(lireDecision({ decision: "REJETER", motif: "Doublon" }), true);
+  for (const refusee of [{ decision: "REJETER" }, { decision: "REJETER", motif: "  " }, { decision: "REMBOURSER" }, {}]) {
+    assert.equal(lireDecision(refusee), false, JSON.stringify(refusee));
+  }
+});
+
+test("le reçu se lit par son auteur et par le responsable, pas par un collègue", async () => {
+  const demande = await schemaDepenseEmploye.parseAsync({ ...saisie, recu: new File([JPG], "taxi.png") });
+  const { id } = await demo.soumettreDepense(PAUL, demande);
+  assert.equal((await demo.lireRecu(PAUL, false, id)).type, "image/jpeg", "type lu dans le contenu");
+  assert.deepEqual((await demo.lireRecu(RESPONSABLE, true, id)).octets, JPG);
+  await assert.rejects(demo.lireRecu({ ...PAUL, employe: "Samuel" }, false, id), { statut: 404 });
+  await assert.rejects(demo.lireRecu({ ...RESPONSABLE, organisation: "studio-mboa" }, true, id), { statut: 404 });
 });
