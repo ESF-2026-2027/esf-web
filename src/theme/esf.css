@@ -1,0 +1,118 @@
+@import "../components/ui/tokens.css";
+
+/*
+ * Styles de la maquette ESF v8 (couleurs, tailles et espacements approuvés), limités à `.esf` :
+ * ils n'affectent pas les pages qui n'utilisent pas encore la maquette.
+ */
+.esf {
+  --navy: #0a1e4f; --blue: #2147c7; --gold: #f5b700; --muted: #5b6b8c; --line: #d9e1f2; --bg: #f3f6fd;
+  color-scheme: light;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--navy);
+  font-family: var(--police-texte), "IBM Plex Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+
+  h1, h2, h3 { font-family: var(--police-titre), Manrope, sans-serif; font-weight: 800; line-height: 1.23; letter-spacing: -.025em; margin: 0; }
+  h1 { font-size: 36px; letter-spacing: -.045em; }
+  h2 { font-size: 19px; }
+  h3 { font-size: 16px; }
+  p { margin: 0; font-size: 15px; color: inherit; }
+  small { font-size: 14px; color: var(--muted); }
+  a { color: inherit; text-decoration: none; }
+  button:enabled, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid #2f62e6; outline-offset: 3px; }
+  input:not([type=checkbox]), select { border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--navy); min-height: 44px; padding: 9px 12px; width: 100%; min-width: 0; font: inherit; }
+  input[type=checkbox] { accent-color: var(--blue); width: 18px; height: 18px; flex-shrink: 0; }
+
+  .demo-band { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; background: #fff4d4; color: #694901; border-bottom: 1px solid #f2e4ba; font-size: 14px; font-weight: 600; }
+  .demo-band svg { flex: none; }
+  .ui-card.mail { border-left: 4px solid #d92d20; margin-bottom: 24px; }
+  .content { width: 100%; max-width: 1160px; margin-inline: auto; padding: 27px 32px 34px; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 3px 3px 12px; margin-bottom: 12px; }
+  .tabs .btn { flex: none; }
+  .page-heading { display: flex; gap: 16px; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .page-heading p { color: var(--muted); margin-top: 7px; }
+
+  .card { background: white; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 3px #0a1e4f06; min-width: 0; max-width: none; margin: 0; padding: 20px; }
+  .ui-card { min-width: 0; }
+  .ui-card.stack > h2 { margin: 0; }
+  .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .stack > .tag { align-self: flex-start; }
+  .narrow { max-width: 700px; margin-inline: auto; }
+  .split { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .metric { display: block; }
+  a.metric:hover { border-color: #91a8e3; }
+  .metric-head { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .metric-value { display: block; margin-block: 8px 4px; font-family: var(--police-titre), Manrope, sans-serif; font-weight: 800; font-size: 27px; line-height: 1.16; letter-spacing: -.04em; }
+  .square { display: inline-flex; align-items: center; justify-content: center; width: 37px; height: 37px; border-radius: 8px; flex: none; }
+  .balance { background: var(--navy); color: white; border-color: #142d65; }
+  .balance strong { font-family: var(--police-titre), Manrope, sans-serif; font-weight: 800; font-size: 38px; line-height: 1.16; letter-spacing: -.045em; }
+  .balance .btn { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .balance :focus-visible { outline-color: white; }
+
+  /* Icône et texte sur une ligne, dans les boutons et alertes communs. */
+  .ui-btn { display: inline-flex; justify-content: center; align-items: center; gap: 7px; max-width: 100%; }
+  .ui-btn svg, .alert-line svg { flex: none; }
+  .alert-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+  .btn { min-height: 44px; display: inline-flex; justify-content: center; align-items: center; gap: 7px; text-align: center; border: 1px solid transparent; border-radius: 8px; padding: 7px 13px; font: inherit; font-weight: 600; font-size: 14px; line-height: 1.25; max-width: 100%; }
+  .btn svg { flex: none; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: white; }
+  .btn-primary:hover { background: #1738ad; }
+  .btn-secondary { background: white; color: var(--navy); border-color: var(--line); }
+  .btn-secondary:hover { background: #edf2ff; border-color: #a9bdf4; color: var(--blue); }
+  .btn-text { background: transparent; color: var(--blue); padding-inline: 8px; }
+  .btn-text:hover { background: #edf2ff; }
+  .btn:disabled { background: #edf1f8; border-color: #e0e6f2; color: var(--muted); }
+
+  .tag { display: inline-flex; gap: 5px; align-items: center; width: fit-content; border-radius: 5px; padding: 3px 8px; font-weight: 600; font-size: 12px; line-height: 1.35; flex: none; }
+  .tone-blue { background: #eaf0ff; color: #2147b8; }
+  .tone-green { background: #e4f6ee; color: #087455; }
+  .tone-gold { background: #fff4d4; color: #805600; }
+  .tone-red { background: #fdecea; color: #a9251d; }
+  .mono { font-family: var(--police-chiffres), "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .bar { height: 8px; background: #e8eef9; border-radius: 4px; overflow: hidden; }
+  .bar span { height: 100%; display: block; border-radius: 4px; background: var(--blue); }
+  .bar .fill-gold { background: var(--gold); }
+  .bar .fill-red { background: #d92d20; }
+
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e6ebf6; min-width: 0; }
+  .row:last-child { border-bottom: 0; }
+  .row-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .row-copy strong, .row-copy small { display: block; }
+  .row-copy strong { font-weight: 600; }
+  .list { list-style: none; margin: 0; padding: 0; }
+
+  .ui-field { min-width: 0; font-size: 14px; }
+  .check-field { display: flex; align-items: center; min-height: 44px; gap: 10px; font-size: 14px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; }
+  .filters .ui-field { flex: 1 0 150px; }
+  .note { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 12px; border-radius: 8px; font-size: 14px; }
+  .note { background: #fff7e2; color: #694901; border: 1px solid #f2e4ba; }
+  /* Plus utilisés par « Mon argent », mais par les écrans de l'organisation. */
+  .error { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 12px; border-radius: 8px; font-size: 14px; background: #fdecea; color: #a9251d; }
+  .success { background: #e4f6ee; color: #087455; border-color: #bfe6d6; }
+  .empty { min-height: 115px; padding: 20px; display: grid; justify-items: center; align-content: center; gap: 8px; text-align: center; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 700px) {
+    h1 { font-size: 30px; }
+    .content { padding: 18px 14px 91px; }
+    .card, .ui-card { padding: 14px; }
+    .page-heading { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .metric-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .balance strong { font-size: 30px; }
+    .row, .split { flex-wrap: wrap; }
+    .row .row-copy { flex-basis: calc(100% - 60px); }
+    .row > :last-child { margin-left: auto; }
+  }
+}

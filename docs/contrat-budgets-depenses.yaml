@@ -1,0 +1,150 @@
+openapi: 3.0.3
+info:
+  title: ESF - budgets et dépenses
+  version: 0.1.0
+  description: >
+    Proposition, à valider avec le responsable d'esf-api. Elle décrit ce que les écrans
+    « Mon argent » appellent. Le propriétaire est toujours déduit du jeton, jamais reçu en
+    paramètre. Montants en FCFA (XAF), entiers. Un dépassement de budget avertit sans bloquer.
+security:
+  - jeton: []
+paths:
+  /budgets:
+    get:
+      summary: Lister mes budgets
+      responses:
+        "200":
+          description: Tous les mois confondus
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Budget" } }
+    post:
+      summary: Créer un budget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NouveauBudget" }
+            example: { categorie: Équipement, mois: "2027-01", montant: 18000 }
+      responses:
+        "201":
+          description: Budget créé
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Budget" }
+        "400": { description: Saisie refusée }
+        "409": { description: Un budget existe déjà pour cette catégorie et ce mois }
+  /budgets/{id}:
+    patch:
+      summary: Modifier le montant (ajout au plan, prévu dans la maquette et par ESF-116)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [montant]
+              properties:
+                montant: { $ref: "#/components/schemas/Montant" }
+      responses:
+        "200":
+          description: Budget modifié
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Budget" }
+        "404": { description: Budget absent, ou d'un autre propriétaire }
+  /depenses:
+    get:
+      summary: Lister mes dépenses, tous états confondus
+      responses:
+        "200":
+          description: Dépenses
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Depense" } }
+    post:
+      summary: Saisir une dépense (UC-23)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NouvelleDepense" }
+            example: { libelle: Taxi, categorie: Transport, montant: 2500, date: "2027-01-05" }
+      responses:
+        "201":
+          description: Dépense à l'état ENREGISTREE, source MANUELLE
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Depense" }
+        "400": { description: Saisie refusée }
+  /depenses/{id}/decision:
+    post:
+      summary: Confirmer ou rejeter une dépense proposée
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [CONFIRMER, REJETER] }
+                categorie:
+                  type: string
+                  description: Catégorie corrigée avant de confirmer (facultatif)
+            example: { decision: CONFIRMER, categorie: Équipement }
+      responses:
+        "200":
+          description: Dépense à l'état ENREGISTREE ou REJETEE
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Depense" }
+        "404": { description: Dépense absente, ou d'un autre propriétaire }
+        "409": { description: Décision déjà prise }
+components:
+  securitySchemes:
+    jeton: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Montant: { type: integer, minimum: 1, maximum: 100000000 }
+    NouveauBudget:
+      type: object
+      required: [categorie, mois, montant]
+      properties:
+        categorie: { type: string }
+        mois: { type: string, pattern: '^\d{4}-\d{2}$' }
+        montant: { $ref: "#/components/schemas/Montant" }
+    Budget:
+      allOf:
+        - $ref: "#/components/schemas/NouveauBudget"
+        - type: object
+          required: [id, depense]
+          properties:
+            id: { type: string }
+            depense:
+              type: integer
+              description: Total des dépenses ENREGISTREE et JUSTIFIEE de la catégorie et du mois
+          example: { id: b1, categorie: Équipement, mois: "2027-01", montant: 18000, depense: 15000 }
+    NouvelleDepense:
+      type: object
+      required: [libelle, categorie, montant, date]
+      properties:
+        libelle: { type: string, minLength: 2, maxLength: 120 }
+        categorie: { type: string }
+        montant: { $ref: "#/components/schemas/Montant" }
+        date: { type: string, format: date }
+    Depense:
+      allOf:
+        - $ref: "#/components/schemas/NouvelleDepense"
+        - type: object
+          required: [id, source, statut, numeroCommande]
+          properties:
+            id: { type: string }
+            source: { type: string, enum: [MANUELLE, ESHOP] }
+            statut: { type: string, enum: [PROPOSEE, ENREGISTREE, JUSTIFIEE, REJETEE, PREVISIONNELLE] }
+            numeroCommande: { type: string, nullable: true }
