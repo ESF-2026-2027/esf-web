@@ -19,7 +19,7 @@ const ONGLETS = [
   ["/mon-argent/historique", "Historique"]
 ] as const;
 
-/** Onglets de la partie « Mon argent ». Le menu général et l'en-tête viendront de la mise en page commune. */
+/** Onglets de la partie « Mon argent ». Le menu général est dans src/features/mise-en-page. */
 export function Cadre({ demo, children }: { demo: boolean; children: ReactNode }) {
   const chemin = usePathname();
   const [client] = useState(
