@@ -1,0 +1,10 @@
+/* Espace organisation. Couleurs et composants : esf.css. */
+.esf {
+  .note-demo { width: fit-content; margin-bottom: 20px; flex-wrap: nowrap; }
+  .note-demo svg { flex: none; }
+  .depense-employe { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; }
+  .depense-employe strong { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .depense-employe > :last-child { margin-left: 0; }
+  .depense-employe .recu { display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+  .depense-employe .recu svg { flex: none; }
+}
