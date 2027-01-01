@@ -21,6 +21,12 @@ function nombre(...valeurs: unknown[]): number | null {
   return null;
 }
 
+/** Liste simple, ou page `{ content: [...] }` comme l'accepte KSM eShop. `null` si ce n'est ni l'un ni l'autre. */
+export function extraireListe(brut: unknown): Brut[] | null {
+  const elements = Array.isArray(brut) ? brut : (brut as { content?: unknown } | null)?.content;
+  return Array.isArray(elements) ? elements.filter(element => element !== null && typeof element === "object") : null;
+}
+
 export function convertirPorteMonnaie(brut: Brut): { id: string; solde: number } | null {
   const id = texte(brut.id);
   const solde = nombre(brut.balance);
@@ -68,7 +74,7 @@ export function convertirOperation(brut: Brut): Operation | null {
     id,
     type,
     libelle:
-      texte(brut.description, brut.label) ||
+      texte(brut.description, brut.desc, brut.label) ||
       { RECHARGE: "Recharge du porte-monnaie", PAIEMENT: "Paiement", AUTRE: "Opération" }[type],
     montant: valeur === null ? null : entree ? Math.abs(valeur) : sortie ? -Math.abs(valeur) : valeur,
     statut: statutOperation(texte(brut.status).toUpperCase()),

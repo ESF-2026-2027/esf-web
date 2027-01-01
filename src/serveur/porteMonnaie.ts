@@ -1,7 +1,7 @@
 import "server-only";
 import type { Operation, PorteMonnaie, Recharge } from "../features/mon-argent/types";
 import { appeler } from "./appel";
-import { convertirOperation, convertirPorteMonnaie, convertirRecharge } from "./conversionKernel";
+import { convertirOperation, convertirPorteMonnaie, convertirRecharge, extraireListe } from "./conversionKernel";
 import * as demo from "./demo/donnees";
 import { ErreurMetier } from "./erreurs";
 import { modeDemo } from "./mode";
@@ -44,8 +44,9 @@ function objet<T>(brut: unknown, convertir: (element: Record<string, unknown>) =
 }
 
 function liste<T>(brut: unknown, convertir: (element: Record<string, unknown>) => T | null): T[] {
-  if (!Array.isArray(brut)) throw illisible();
-  return brut.map(convertir).filter(element => element !== null);
+  const elements = extraireListe(brut);
+  if (!elements) throw illisible();
+  return elements.map(convertir).filter(element => element !== null);
 }
 
 /** `/mine` : le Kernel déduit le propriétaire du jeton, le navigateur ne choisit donc jamais l'identifiant. */

@@ -1,8 +1,9 @@
 /** Éléments de la maquette ESF v8 absents des composants communs. Styles : src/theme/esf.css. */
 import { Inbox, TriangleAlert, type LucideIcon } from "lucide-react";
-import { useId, type ReactNode, type SelectHTMLAttributes } from "react";
+import { useId, type ComponentProps, type ReactNode, type SelectHTMLAttributes } from "react";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
+import { Field as FieldCommun } from "./Field";
 
 export type Ton = "blue" | "green" | "gold" | "red";
 
@@ -75,6 +76,21 @@ export function Bar({ value, label, color = "blue" }: { value: number; label: st
     >
       <span className={`fill-${color}`} style={{ width: `${largeur}%` }} />
     </div>
+  );
+}
+
+/**
+ * `Field` commun, qui accepte aussi l'ancienne écriture `<Field label="…"><input /></Field>` :
+ * des écrans d'autres parties l'utilisent, et le composant commun planterait avec un enfant.
+ */
+export function Field({ children, ...props }: ComponentProps<typeof FieldCommun>) {
+  if (!children) return <FieldCommun {...props} />;
+  return (
+    <label className="ui-field">
+      <span>{props.label}</span>
+      {children}
+      {props.hint && <small>{props.hint}</small>}
+    </label>
   );
 }
 

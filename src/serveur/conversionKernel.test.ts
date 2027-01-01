@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { convertirOperation, convertirPorteMonnaie, convertirRecharge } from "./conversionKernel.ts";
+import { convertirOperation, convertirPorteMonnaie, convertirRecharge, extraireListe } from "./conversionKernel.ts";
 
 test("porte-monnaie : un solde absent est refusé, jamais remplacé par zéro", () => {
   assert.deepEqual(convertirPorteMonnaie({ id: "w1", balance: 35000 }), { id: "w1", solde: 35000 });
@@ -29,4 +29,10 @@ test("opération : le sens vient du type, et un montant absent reste inconnu", (
   assert.equal(convertirOperation({ id: "3", transactionType: "WALLET_DEBIT" })?.montant, null);
   assert.equal(convertirOperation({ id: "4", status: "PENDING" })?.statut, "EN_ATTENTE");
   assert.equal(convertirOperation({ id: "5", status: "FAILED" })?.statut, "ECHOUEE");
+});
+
+test("une liste du Kernel est lue simple ou paginée, et rien d'autre", () => {
+  assert.deepEqual(extraireListe([{ id: "a" }, null]), [{ id: "a" }]);
+  assert.deepEqual(extraireListe({ content: [{ id: "a" }], totalPages: 1 }), [{ id: "a" }]);
+  for (const refuse of [null, undefined, "texte", {}, { content: null }]) assert.equal(extraireListe(refuse), null);
 });

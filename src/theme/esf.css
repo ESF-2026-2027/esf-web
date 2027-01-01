@@ -96,6 +96,9 @@
   .filters .ui-field { flex: 1 0 150px; }
   .note { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 12px; border-radius: 8px; font-size: 14px; }
   .note { background: #fff7e2; color: #694901; border: 1px solid #f2e4ba; }
+  /* Plus utilisés par « Mon argent », mais par les écrans de l'organisation. */
+  .error { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 12px; border-radius: 8px; font-size: 14px; background: #fdecea; color: #a9251d; }
+  .success { background: #e4f6ee; color: #087455; border-color: #bfe6d6; }
   .empty { min-height: 115px; padding: 20px; display: grid; justify-items: center; align-content: center; gap: 8px; text-align: center; color: var(--muted); }
 
   @media (max-width: 900px) {
