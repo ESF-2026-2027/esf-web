@@ -1,13 +1,12 @@
 "use client";
-import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { Button, Empty, ErrorNote, Field, Heading } from "@/components/ui";
+import { Button, Empty, ErrorNote, Heading } from "@/components/ui";
 import { ChoixCategorie } from "@/features/mon-argent/elements";
 import { formaterMontant, lireMontant } from "@/features/mon-argent/regles";
 import type { Categorie } from "@/features/mon-argent/types";
 import { envoyer, messageDe } from "./api";
-import { ResumeDepense } from "./elements";
+import { Champ, Reussite, ResumeDepense } from "./elements";
 import { FORMATS_RECU, refusRecu } from "./recu";
 import type { DepenseEmploye } from "./types";
 
@@ -23,10 +22,7 @@ export function EcranDepensesEmploye({ espace, depenses }: Props) {
       <div className="detail-grid">
         <div className="stack">
           {envoyee && (
-            <p className="note success" role="status">
-              <Check size={18} aria-hidden="true" />
-              Dépense de {formaterMontant(envoyee.montant)} envoyée au responsable.
-            </p>
+            <Reussite>Dépense de {formaterMontant(envoyee.montant)} envoyée au responsable.</Reussite>
           )}
           {/* La clé vide le formulaire, fichier compris, une fois la dépense enregistrée. */}
           <Saisie
@@ -100,7 +96,7 @@ function Saisie({ espace, terminer }: { espace: string; terminer: (depense: Depe
   return (
     <form className="card stack" noValidate onSubmit={soumettre}>
       <h2>Saisir une dépense</h2>
-      <Field label="Montant (FCFA)">
+      <Champ label="Montant (FCFA)">
         <input
           inputMode="numeric"
           autoComplete="off"
@@ -109,9 +105,9 @@ function Saisie({ espace, terminer }: { espace: string; terminer: (depense: Depe
           onChange={e => setMontant(e.target.value)}
           aria-invalid={erreur?.champ === "montant"}
         />
-      </Field>
+      </Champ>
       <ChoixCategorie valeur={categorie} changer={setCategorie} />
-      <Field label="Motif de la dépense">
+      <Champ label="Motif de la dépense">
         <input
           maxLength={200}
           placeholder="Taxi pour un rendez-vous client"
@@ -119,8 +115,8 @@ function Saisie({ espace, terminer }: { espace: string; terminer: (depense: Depe
           onChange={e => setMotif(e.target.value)}
           aria-invalid={erreur?.champ === "motif"}
         />
-      </Field>
-      <Field label="Photo du reçu" hint="PDF, PNG ou JPG, 5 Mo maximum.">
+      </Champ>
+      <Champ label="Photo du reçu" hint="PDF, PNG ou JPG, 5 Mo maximum.">
         <input
           type="file"
           accept={FORMATS_RECU}
@@ -132,7 +128,7 @@ function Saisie({ espace, terminer }: { espace: string; terminer: (depense: Depe
           }}
           aria-invalid={erreur?.champ === "recu"}
         />
-      </Field>
+      </Champ>
       {erreur && <ErrorNote message={erreur.message} />}
       <Button type="submit" disabled={envoi}>
         {envoi ? "Envoi…" : "Soumettre"}

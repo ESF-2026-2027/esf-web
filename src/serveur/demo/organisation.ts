@@ -1,8 +1,9 @@
 /** Dépenses d'employés fictives (ESF_DONNEES=demo), en mémoire : perdues au redémarrage du serveur. */
+import { formaterMois, moisCourant } from "../../features/mon-argent/regles.ts";
 import { typeDuContenu } from "../../features/organisation/recu.ts";
-import type { DepenseEmploye } from "../../features/organisation/types.ts";
+import type { BudgetOrganisation, DepenseEmploye } from "../../features/organisation/types.ts";
 import { ErreurMetier } from "../erreurs.ts";
-import type { DecisionResponsable, DemandeDepenseEmploye } from "../validationOrganisation.ts";
+import type { DecisionResponsable, DemandeBudgetOrganisation, DemandeDepenseEmploye } from "../validationOrganisation.ts";
 
 /** Personne qui agit, dans son organisation active. */
 export type Auteur = { organisation: string; employe: string };
@@ -27,7 +28,18 @@ const depensesInitiales = (): DepenseEmploye[] => [
     montant: 6_500,
     categorie: "Transport",
     motif: "Taxi client",
-    soumiseLe: "2026-12-29T09:00:00Z"
+    // Date du démarrage : la dépense tombe toujours dans le budget du mois en cours.
+    soumiseLe: new Date().toISOString()
+  }),
+  exemple({
+    id: "demo-fournitures",
+    organisation: "collectif-nova",
+    employe: "Paul",
+    montant: 4_500,
+    categorie: "Fournitures",
+    motif: "Cahiers et stylos",
+    soumiseLe: new Date().toISOString(),
+    statut: "APPROUVEE"
   }),
   exemple({
     id: "demo-rejetee",
@@ -52,8 +64,13 @@ const depensesInitiales = (): DepenseEmploye[] => [
   })
 ];
 
-type Etat = { depenses: DepenseEmploye[]; recus: Map<string, Recu> };
-const etatInitial = (): Etat => ({ depenses: depensesInitiales(), recus: new Map() });
+/** Transport : approuver les 6 500 FCFA de Paul porte ce budget à 81 %, au-delà du seuil d'alerte. */
+const budgetsInitiaux = (): BudgetOrganisation[] => [
+  { id: "demo-budget-transport", organisation: "collectif-nova", categorie: "Transport", mois: moisCourant(), montant: 8_000 }
+];
+
+type Etat = { depenses: DepenseEmploye[]; budgets: BudgetOrganisation[]; recus: Map<string, Recu> };
+const etatInitial = (): Etat => ({ depenses: depensesInitiales(), budgets: budgetsInitiaux(), recus: new Map() });
 
 // `globalThis` : les pages et les routes chargent ce module séparément, l'état doit rester commun.
 const memoire = globalThis as unknown as { __esfDemoOrganisation?: Etat };
@@ -116,6 +133,30 @@ export async function lireRecu(lecteur: Auteur, toutes: boolean, id: string): Pr
   const recu = visibles.some(depense => depense.id === id) ? etat().recus.get(id) : undefined;
   if (!recu) throw introuvable();
   return recu;
+}
+
+export async function lireBudgets(organisation: string): Promise<BudgetOrganisation[]> {
+  return etat().budgets.filter(budget => budget.organisation === organisation);
+}
+
+export async function creerBudget(
+  organisation: string,
+  { categorie, mois, montant }: Omit<DemandeBudgetOrganisation, "espace">
+): Promise<BudgetOrganisation> {
+  const { budgets } = etat();
+  if (budgets.some(budget => budget.organisation === organisation && budget.categorie === categorie && budget.mois === mois)) {
+    throw new ErreurMetier(409, "CONFLIT", `Un budget ${categorie} existe déjà pour ${formaterMois(mois)}. Modifiez son montant.`);
+  }
+  const budget = { id: crypto.randomUUID(), organisation, categorie, mois, montant };
+  budgets.push(budget);
+  return budget;
+}
+
+export async function modifierBudget(organisation: string, id: string, montant: number): Promise<BudgetOrganisation> {
+  const { budgets } = etat();
+  const rang = budgets.findIndex(budget => budget.id === id && budget.organisation === organisation);
+  if (rang < 0) throw introuvable();
+  return (budgets[rang] = { ...budgets[rang], montant });
 }
 
 export function reinitialiserOrganisation(): void {

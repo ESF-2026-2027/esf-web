@@ -3,6 +3,18 @@
   .note-demo { margin-bottom: 20px; }
   .note-demo svg { flex: none; }
   .note-demo span { flex: 1 1 200px; }
+  .champ { display: grid; gap: 4px; font-weight: 600; font-size: 14px; min-width: 0; }
+  .champ small, .champ input { font-weight: 400; }
+  .reussite, .motif-rejet { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 8px; font-size: 14px; }
+  .reussite { background: #e4f6ee; color: #087455; border: 1px solid #bfe6d6; }
+  .reussite svg { flex: none; }
+  .motif-rejet { background: #fdecea; color: #a9251d; }
+  .chiffres { display: grid; gap: 6px; margin: 0; }
+  .chiffres > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+  .chiffres dt { font-weight: 600; }
+  .chiffres small { font-weight: 400; }
+  .chiffres dd { margin: 0 0 0 auto; }
+  summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--blue); font-weight: 600; }
   .ligne-depense { display: block; }
   .depense-employe { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .depense-employe .split { flex-wrap: wrap; }

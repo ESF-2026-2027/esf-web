@@ -1,10 +1,10 @@
 /** Envoi au BFF. Renvoie la réponse, ou lance une erreur dont le message peut s'afficher tel quel. */
-export async function envoyer<T>(chemin: string, corps: FormData | object): Promise<T> {
+export async function envoyer<T>(chemin: string, corps: FormData | object, methode: "POST" | "PATCH" = "POST"): Promise<T> {
   const fichier = corps instanceof FormData;
   let reponse: Response;
   try {
     reponse = await fetch(`/api/organisation${chemin}`, {
-      method: "POST",
+      method: methode,
       // Pour un formulaire, le navigateur pose lui-même l'en-tête et son séparateur.
       headers: fichier ? undefined : { "Content-Type": "application/json" },
       body: fichier ? corps : JSON.stringify(corps)

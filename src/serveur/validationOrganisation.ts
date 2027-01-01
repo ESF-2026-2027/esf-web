@@ -3,6 +3,7 @@ import { z } from "zod";
 import { lireMontant } from "../features/mon-argent/regles.ts";
 import { CATEGORIES } from "../features/mon-argent/types.ts";
 import { RECU_FORMAT_REFUSE, RECU_TROP_LOURD, TAILLE_MAX_RECU, typeDuContenu } from "../features/organisation/recu.ts";
+import { schemaBudget } from "./validation.ts";
 
 /** Formulaire de l'employé, reçu en `multipart/form-data` à cause du reçu. */
 export const schemaDepenseEmploye = z.object({
@@ -45,3 +46,7 @@ export const schemaDecisionResponsable = z.discriminatedUnion(
   { error: "Décision inconnue." }
 );
 export type DecisionResponsable = z.output<typeof schemaDecisionResponsable>;
+
+/** Mêmes règles qu'un budget personnel, avec l'espace affiché au moment de la saisie. */
+export const schemaBudgetOrganisation = schemaBudget.extend({ espace: z.string({ error: "Espace manquant." }) });
+export type DemandeBudgetOrganisation = z.output<typeof schemaBudgetOrganisation>;

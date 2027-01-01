@@ -93,7 +93,7 @@ export function ListeOperations({ operations }: { operations: Operation[] }) {
   );
 }
 
-const NIVEAUX: Record<NiveauBudget, { nom: string; ton: Ton; barre: "blue" | "gold" | "red" }> = {
+export const NIVEAUX: Record<NiveauBudget, { nom: string; ton: Ton; barre: "blue" | "gold" | "red" }> = {
   NORMAL: { nom: "Dans le budget", ton: "green", barre: "blue" },
   ALERTE: { nom: "À surveiller", ton: "gold", barre: "gold" },
   EPUISE: { nom: "Budget épuisé", ton: "red", barre: "red" },

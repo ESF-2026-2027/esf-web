@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { refusRecu, TAILLE_MAX_RECU } from "../../features/organisation/recu.ts";
-import { schemaDecisionResponsable, schemaDepenseEmploye } from "../validationOrganisation.ts";
+import { etatBudget, moisCourant } from "../../features/mon-argent/regles.ts";
+import { suivreBudget, suivreCategorie } from "../../features/organisation/regles.ts";
+import { schemaBudgetOrganisation, schemaDecisionResponsable, schemaDepenseEmploye } from "../validationOrganisation.ts";
 import * as demo from "./organisation.ts";
 
 const AWA = { organisation: "studio-mboa", employe: "Awa" };
@@ -91,4 +93,52 @@ test("le reçu se lit par son auteur et par le responsable, pas par un collègue
   assert.deepEqual((await demo.lireRecu(RESPONSABLE, true, id)).octets, JPG);
   await assert.rejects(demo.lireRecu({ ...PAUL, employe: "Samuel" }, false, id), { statut: 404 });
   await assert.rejects(demo.lireRecu({ ...RESPONSABLE, organisation: "studio-mboa" }, true, id), { statut: 404 });
+});
+
+const NOVA = "collectif-nova";
+const suivreTransport = async () => {
+  const budget = (await demo.lireBudgets(NOVA)).find(({ categorie }) => categorie === "Transport")!;
+  const { realise, engage, disponible, resteAEngager } = suivreBudget(budget, await demo.lireDepensesOrganisation(NOVA));
+  return { montant: budget.montant, realise, engage, disponible, resteAEngager };
+};
+
+test("une dépense à valider est engagée, puis réalisée une fois approuvée", async () => {
+  assert.deepEqual(await suivreTransport(), { montant: 8_000, realise: 0, engage: 6_500, disponible: 8_000, resteAEngager: 1_500 });
+  await demo.deciderDepense(RESPONSABLE, "demo-a-valider", { decision: "APPROUVER" });
+  const apres = await suivreTransport();
+  assert.deepEqual(apres, { montant: 8_000, realise: 6_500, engage: 0, disponible: 1_500, resteAEngager: 1_500 });
+  assert.equal(etatBudget({ montant: apres.montant, depense: apres.realise }).niveau, "ALERTE");
+});
+
+test("une dépense rejetée libère le budget, un dépassement ne bloque pas", async () => {
+  await demo.soumettreDepense(PAUL, await schemaDepenseEmploye.parseAsync({ ...saisie, montant: "5 000" }));
+  assert.equal((await suivreTransport()).resteAEngager, -3_500);
+  await demo.deciderDepense(RESPONSABLE, "demo-a-valider", { decision: "REJETER", motif: "Doublon" });
+  assert.equal((await suivreTransport()).resteAEngager, 3_000);
+});
+
+test("une dépense compte dans le mois du Cameroun et dans sa catégorie", async () => {
+  const [modele] = await demo.lireDepensesOrganisation(NOVA);
+  // 23 h 30 UTC le 31 janvier : déjà le 1er février à Douala.
+  const depenses = [{ ...modele, soumiseLe: "2027-01-31T23:30:00Z" }];
+  assert.equal(suivreCategorie(depenses, "Transport", "2027-01").engage, 0);
+  assert.equal(suivreCategorie(depenses, "Transport", "2027-02").engage, 6_500);
+  assert.equal(suivreCategorie(depenses, "Fournitures", "2027-02").engage, 0);
+});
+
+test("un seul budget par catégorie et par mois, dans son organisation seulement", async () => {
+  const demande = { categorie: "Transport", mois: moisCourant(), montant: 10_000 } as const;
+  await assert.rejects(demo.creerBudget(NOVA, demande), { statut: 409 });
+  const ailleurs = await demo.creerBudget("studio-mboa", demande);
+  assert.ok((await demo.lireBudgets(NOVA)).every(budget => budget.id !== ailleurs.id));
+  await assert.rejects(demo.modifierBudget(NOVA, ailleurs.id, 1), { statut: 404 });
+  assert.equal((await demo.modifierBudget("studio-mboa", ailleurs.id, 12_000)).montant, 12_000);
+});
+
+test("le BFF refuse un budget invalide", () => {
+  const budget = { espace: NOVA, categorie: "Transport", mois: "2027-01", montant: 50_000 };
+  assert.equal(schemaBudgetOrganisation.safeParse(budget).success, true);
+  for (const erreur of [{ montant: 0 }, { montant: 12.5 }, { montant: "50000" }, { mois: "2027-13" }, { categorie: "Inconnue" }, { espace: undefined }]) {
+    assert.equal(schemaBudgetOrganisation.safeParse({ ...budget, ...erreur }).success, false, JSON.stringify(erreur));
+  }
 });

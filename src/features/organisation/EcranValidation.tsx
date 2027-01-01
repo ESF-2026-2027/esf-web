@@ -2,10 +2,10 @@
 import { Check, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Button, Empty, ErrorNote, Field, Heading } from "@/components/ui";
+import { Button, Empty, ErrorNote, Heading } from "@/components/ui";
 import { formaterMontant } from "@/features/mon-argent/regles";
 import { envoyer, messageDe } from "./api";
-import { ResumeDepense } from "./elements";
+import { Champ, Reussite, ResumeDepense } from "./elements";
 import type { DepenseEmploye } from "./types";
 
 type Props = { espace: string; moi: string; depenses: DepenseEmploye[] };
@@ -22,9 +22,7 @@ export function EcranValidation({ espace, moi, depenses }: Props) {
         <section className="stack" aria-labelledby="a-valider">
           <h2 id="a-valider">À valider ({aValider.length})</h2>
           {message && (
-            <p className="note success" role="status">
-              <Check size={18} aria-hidden="true" /> {message}
-            </p>
+            <Reussite>{message}</Reussite>
           )}
           {aValider.length ? (
             <ul className="list stack">
@@ -93,9 +91,9 @@ function Decision({ depense, propre, annoncer }: { depense: DepenseEmploye; prop
         <p className="note">Vous ne pouvez pas valider votre propre dépense.</p>
       ) : (
         <>
-          <Field label="Motif (obligatoire en cas de rejet)">
+          <Champ label="Motif (obligatoire en cas de rejet)">
             <input maxLength={200} value={motif} onChange={e => setMotif(e.target.value)} aria-invalid={erreur !== "" && motif.trim().length < 2} />
-          </Field>
+          </Champ>
           {erreur && <ErrorNote message={erreur} />}
           <div className="actions">
             <Button disabled={envoi} onClick={() => decider("APPROUVER")} aria-label={`Approuver : ${depense.motif}, ${depense.employe}`}>

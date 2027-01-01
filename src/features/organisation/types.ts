@@ -18,3 +18,12 @@ export type DepenseEmploye = {
   /** Écrit par le responsable : obligatoire quand la dépense est rejetée. */
   motifRejet: string | null;
 };
+
+/** Enveloppe d'une organisation pour une catégorie et un mois (AAAA-MM). Montant en FCFA, entier. */
+export type BudgetOrganisation = {
+  id: string;
+  organisation: string;
+  categorie: Categorie;
+  mois: string;
+  montant: number;
+};
