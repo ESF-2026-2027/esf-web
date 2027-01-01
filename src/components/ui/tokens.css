@@ -22,3 +22,6 @@
 .ui-budget__fill{height:100%;background:var(--bleu)}
 .ui-budget--warning .ui-budget__fill{background:var(--or)}
 .ui-budget--danger .ui-budget__fill{background:var(--rouge)}
+.ui-field select{min-height:44px;padding:10px 12px;border:1px solid var(--bordure);border-radius:8px;font:inherit;background:#fff;color:var(--marine)}
+.ui-field select[aria-invalid=true]{border-color:var(--rouge)}
+.ui-field select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
