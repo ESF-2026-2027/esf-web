@@ -7,6 +7,7 @@ import { useBudgets, useDemo, useDepenses, usePorteMonnaie } from "./api";
 import { useModeDemo } from "./Cadre";
 import { DepenseProposee, EtatDuBudget } from "./elements";
 import { etatBudget, formaterMois, formaterMontant, moisCourant, totalCompte } from "./regles";
+import { Conseils } from "@/features/conseils/Conseils";
 
 type Lecture = { error: Error | null; refetch: () => unknown };
 
@@ -76,6 +77,8 @@ export function TableauDeBord() {
             <small>80 % du budget ou plus</small>
           </Link>
         </div>
+
+        <Conseils />
 
         {proposees.length > 0 && (
           <section className="stack" aria-labelledby="a-confirmer">
