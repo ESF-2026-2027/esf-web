@@ -1,0 +1,73 @@
+/* Mise en page commune, d'après la maquette ESF : menu, barre du haut, barre du bas. Couleurs : esf.css. */
+.esf {
+  --cote: 248px;
+  --haut: 72px;
+
+  .corps { min-width: 0; }
+  .avec-menu { margin-left: var(--cote); }
+  .contenu:focus { outline: none; }
+  .evitement { position: fixed; top: -100px; left: 12px; z-index: 20; background: white; color: var(--blue); padding: 10px 14px; border-radius: 8px; font-weight: 600; }
+  .evitement:focus { top: 12px; }
+
+  .logo { background: var(--gold); color: var(--navy); width: 38px; height: 38px; border-radius: 9px; flex: none; display: inline-flex; justify-content: center; align-items: end; gap: 3px; padding-bottom: 9px; }
+  .logo i { background: currentColor; border-radius: 1px; width: 4px; height: 9px; transform: skewY(-15deg); }
+  .logo i:nth-child(2) { height: 14px; }
+  .logo i:nth-child(3) { height: 20px; }
+  .brand { display: flex; align-items: center; gap: 11px; flex: none; line-height: 1.05; }
+  .brand b { font: 800 27px/1 var(--police-titre), Manrope, sans-serif; letter-spacing: -.06em; }
+  .brand small { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #b9c8ee; }
+
+  .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 5; width: var(--cote); padding: 0 16px 20px; overflow-y: auto; display: flex; flex-direction: column; background: var(--navy); color: white; }
+  .sidebar :focus-visible { outline-color: var(--gold); outline-offset: 1px; }
+  .sidebar .brand { height: 93px; padding: 0 8px; }
+  .side-label { margin: 0 8px 9px; font-size: 12px; font-weight: 600; letter-spacing: .1em; color: #aebfe7; }
+  .side-outils { margin-top: 22px; }
+  .side-note { margin: auto 0 0; padding: 14px 8px 0; font-size: 14px; color: #b9c8ee; }
+  .organisation { display: flex; align-items: center; gap: 9px; min-height: 62px; margin-bottom: 24px; padding: 8px 10px; background: #152c61; border: 1px solid #375087; border-radius: 9px; }
+  .organisation:hover { background: #1d3875; }
+  .org-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 8px; background: #284579; color: #dce7ff; }
+  .org-copy { flex: 1; min-width: 0; line-height: 1.25; }
+  .org-copy strong { display: block; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .org-copy small { display: block; margin-top: 2px; }
+  .organisation small { font-size: 13px; color: #c2d0f1; }
+  .nav-item { display: flex; align-items: center; gap: 11px; min-height: 45px; margin: 2px 0; padding: 8px 11px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #dbe5ff; }
+  .nav-item:hover { background: #18346f; }
+  .nav-item[aria-current] { background: var(--blue); color: white; font-weight: 600; }
+
+  .topbar { position: sticky; top: 0; z-index: 4; height: var(--haut); display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 32px; background: white; border-bottom: 1px solid var(--line); }
+  .topbar .brand { display: none; }
+  .topbar-public { justify-content: space-between; }
+  .topbar-public .brand { display: flex; }
+  .topbar .btn { flex: none; }
+  .mobile-org, .mobile-tabs { display: none; }
+  .compte { display: flex; align-items: center; gap: 9px; min-height: 44px; font-size: 14px; font-weight: 600; }
+  .avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #dbe4ff; background: #e9efff; color: var(--blue); font-size: 14px; font-weight: 700; }
+  .liens-publics { display: flex; gap: 6px; margin-right: auto; margin-left: 20px; }
+  .liens-publics a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+  .liens-publics a:hover, .liens-publics a[aria-current] { background: #edf2ff; color: var(--blue); }
+
+  .grille-entrees { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; }
+  .carte-entree { display: flex; align-items: center; gap: 12px; }
+  .carte-entree:hover { border-color: #91a8e3; }
+  .carte-entree svg { flex: none; }
+  .titre-section { margin: 28px 0 14px; }
+
+  @media (max-width: 1050px) { --cote: 220px; }
+  @media (max-width: 700px) {
+    --haut: 63px;
+    .sidebar, .liens-publics, .compte-nom { display: none; }
+    .avec-menu { margin-left: 0; }
+    .topbar { gap: 10px; padding: 0 14px; }
+    .topbar .brand { display: flex; }
+    .topbar .brand b { display: none; }
+    .topbar-public .brand b { display: block; }
+    .mobile-org { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; min-height: 44px; }
+    .mobile-org .org-copy { flex: 0 1 auto; }
+    .mobile-org small { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .compte { min-width: 44px; justify-content: flex-end; }
+    .mobile-tabs { position: fixed; inset: auto 0 0; z-index: 6; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); background: white; border-top: 1px solid var(--line); }
+    .mobile-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 60px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .mobile-tabs a[aria-current] { color: var(--blue); box-shadow: inset 0 3px var(--blue); }
+    .mobile-tabs :focus-visible { outline-offset: -3px; }
+  }
+}
