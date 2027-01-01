@@ -51,6 +51,14 @@ export type Budget = {
   depense: number;
 };
 
+/** Achats de la démonstration (étapes 4 et 6 du scénario), en attendant le paiement eShop. */
+export const ACHATS_DEMO = {
+  PREMIER: { libelle: "Kit de bureau", categorie: "Équipement", montant: 15_000 },
+  SECOND: { libelle: "Lampe de bureau", categorie: "Équipement", montant: 10_000 }
+} as const;
+export type AchatDemo = keyof typeof ACHATS_DEMO;
+export type ActionDemo = { action: "REINITIALISER" | "FERMER_MAILS" } | { action: "SIMULER_ACHAT"; achat: AchatDemo };
+
 /** Mail de dépassement montré à l'écran en démonstration. Aucun mail ne part. */
 export type MailSimule = { id: string; destinataire: string; objet: string; texte: string };
 

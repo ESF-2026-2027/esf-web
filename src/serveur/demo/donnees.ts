@@ -3,7 +3,16 @@
  * survivent au rechargement de la page, pas au redémarrage. Même comportement que les vrais services.
  */
 import { aujourdhui, estComptee, etatBudget, formaterMois, formaterMontant } from "../../features/mon-argent/regles.ts";
-import type { Budget, Depense, MailSimule, Operation, PorteMonnaie, Recharge } from "../../features/mon-argent/types.ts";
+import {
+  ACHATS_DEMO,
+  type AchatDemo,
+  type Budget,
+  type Depense,
+  type MailSimule,
+  type Operation,
+  type PorteMonnaie,
+  type Recharge
+} from "../../features/mon-argent/types.ts";
 import { ErreurMetier } from "../erreurs.ts";
 import type { DemandeBudget, DemandeDecision, DemandeDepense, DemandeRecharge } from "../validation.ts";
 
@@ -184,10 +193,10 @@ export async function reinitialiser(): Promise<void> {
   memoire.__esfDemo = etatInitial();
 }
 
-/** Étape 4 de la démonstration, tant que le paiement eShop n'est pas branché : achat de 15 000 FCFA. */
-export async function simulerAchat(): Promise<{ message: string }> {
+/** Étapes 4 et 6 de la démonstration, tant que le paiement eShop n'est pas branché. */
+export async function simulerAchat(achat: AchatDemo): Promise<{ message: string }> {
   regler();
-  const montant = 15_000;
+  const { libelle, categorie, montant } = ACHATS_DEMO[achat];
   const donnees = etat();
   if (donnees.solde < montant) {
     throw new ErreurMetier(409, "SOLDE_INSUFFISANT", "Solde insuffisant. Rechargez d'abord votre porte-monnaie.");
@@ -205,8 +214,8 @@ export async function simulerAchat(): Promise<{ message: string }> {
   });
   donnees.depenses.unshift({
     id: crypto.randomUUID(),
-    libelle: "Kit de bureau",
-    categorie: "Équipement",
+    libelle,
+    categorie,
     montant,
     date,
     source: "ESHOP",

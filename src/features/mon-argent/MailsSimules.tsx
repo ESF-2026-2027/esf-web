@@ -23,7 +23,7 @@ export function MailsSimules() {
         </div>
       ))}
       <div className="actions">
-        <Button variant="secondary" disabled={demo.isPending} onClick={() => demo.mutate("FERMER_MAILS")}>
+        <Button variant="secondary" disabled={demo.isPending} onClick={() => demo.mutate({ action: "FERMER_MAILS" })}>
           Fermer
         </Button>
       </div>

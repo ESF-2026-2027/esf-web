@@ -26,6 +26,12 @@ export async function appeler(service: string, url: string, { methode = "GET", c
   console.error(`[bff] ${service} a répondu ${reponse.status}`, methode, new URL(url).pathname);
   switch (reponse.status) {
     case 401:
+      // Le Kernel répond « Basic » quand il refuse l'application elle-même (client ID ou clé) :
+      // se reconnecter n'y changerait rien.
+      if (reponse.headers.get("www-authenticate")?.startsWith("Basic")) {
+        console.error(`[bff] ${service} refuse l'application : vérifier KERNEL_CLIENT_ID et KERNEL_API_KEY`);
+        throw new ErreurMetier(503, "SERVICE_INDISPONIBLE", "Ce service n'est pas encore accessible. Réessayez plus tard.");
+      }
       throw new ErreurMetier(401, "SESSION_REQUISE", "Votre session a expiré. Reconnectez-vous.");
     case 403:
       throw new ErreurMetier(403, "ACCES_REFUSE", "Vous n'avez pas accès à cette opération.");

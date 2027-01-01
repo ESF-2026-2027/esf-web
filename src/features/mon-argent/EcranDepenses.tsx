@@ -11,7 +11,9 @@ import {
   formaterDate,
   lireMontant,
   moisCourant,
-  totalCompte
+  totalCompte,
+  formaterMontant,
+  totauxParCategorie
 } from "./regles";
 import { CATEGORIES, type Categorie, type Depense } from "./types";
 
@@ -67,6 +69,13 @@ export function EcranDepenses() {
                 <div className="split">
                   <span>Total compté dans vos budgets</span>
                   <Montant valeur={totalCompte(liste)} />
+                </div>
+                <div className="actions">
+                  {totauxParCategorie(liste).map(([nom, total]) => (
+                    <Tag key={nom}>
+                      {nom} · {formaterMontant(total)}
+                    </Tag>
+                  ))}
                 </div>
                 <ul className="list">
                   {liste.map(depense => (

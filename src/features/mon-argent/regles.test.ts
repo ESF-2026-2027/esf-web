@@ -4,6 +4,7 @@ import {
   aujourdhui,
   dateValide,
   decalerMois,
+  depassementPrevu,
   doublonProbable,
   etatBudget,
   filtrerDepenses,
@@ -12,7 +13,8 @@ import {
   lireMontant,
   moisDe,
   normaliserTelephone,
-  totalCompte
+  totalCompte,
+  totauxParCategorie
 } from "./regles.ts";
 import type { Depense, Operation, StatutDepense } from "./types.ts";
 
@@ -99,4 +101,23 @@ test("les filtres de dépenses se combinent, et la recherche ignore accents et m
   assert.equal(ids({ texte: "cmd-42" }), "b");
   assert.equal(ids({ texte: "ecran", source: "MANUELLE" }), "a");
   assert.equal(ids({ mois: "2026-12", categorie: "Transport" }), "c");
+});
+
+test("les totaux par catégorie ne comptent que les dépenses confirmées", () => {
+  const depenses = [
+    achat("a", { categorie: "Transport", montant: 500 }),
+    achat("b"),
+    achat("c", { montant: 1_000 }),
+    achat("d", { categorie: "Services", statut: "PROPOSEE" })
+  ];
+  assert.deepEqual(totauxParCategorie(depenses), [["Équipement", 16_000], ["Transport", 500]]);
+});
+
+test("le dépassement est prévu avant l'achat, seulement pour la bonne catégorie et le bon mois", () => {
+  const budgets = [{ id: "b", categorie: "Équipement", mois: "2027-01", montant: 18_000, depense: 15_000 }];
+  const achete = { categorie: "Équipement", mois: "2027-01", montant: 10_000 };
+  assert.equal(depassementPrevu(budgets, achete), 7_000);
+  assert.equal(depassementPrevu(budgets, { ...achete, montant: 3_000 }), 0, "100 % pile n'est pas un dépassement");
+  assert.equal(depassementPrevu(budgets, { ...achete, mois: "2027-02" }), 0);
+  assert.equal(depassementPrevu(budgets, { ...achete, categorie: "Transport" }), 0);
 });

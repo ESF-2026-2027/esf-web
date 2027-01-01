@@ -4,7 +4,10 @@ import { ErreurMetier } from "@/serveur/erreurs";
 import { modeDemo } from "@/serveur/mode";
 import { lireCorps, repondre } from "@/serveur/route";
 
-const schema = z.object({ action: z.enum(["REINITIALISER", "SIMULER_ACHAT", "FERMER_MAILS"]) });
+const schema = z.discriminatedUnion("action", [
+  z.object({ action: z.enum(["REINITIALISER", "FERMER_MAILS"]) }),
+  z.object({ action: z.literal("SIMULER_ACHAT"), achat: z.enum(["PREMIER", "SECOND"]) })
+]);
 
 /** Hors du mode démo, ces routes n'existent pas. */
 function exigerDemo() {
@@ -20,9 +23,9 @@ export const GET = () =>
 export const POST = (requete: Request) =>
   repondre(async () => {
     exigerDemo();
-    const { action } = await lireCorps(requete, schema);
-    if (action === "SIMULER_ACHAT") return simulerAchat();
-    if (action === "FERMER_MAILS") {
+    const demande = await lireCorps(requete, schema);
+    if (demande.action === "SIMULER_ACHAT") return simulerAchat(demande.achat);
+    if (demande.action === "FERMER_MAILS") {
       await fermerMails();
       return { message: "Mail fermé." };
     }

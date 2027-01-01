@@ -1,12 +1,13 @@
 "use client";
 import { ReceiptText, TriangleAlert, Wallet } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Alert, Button, Card, Empty, ErrorNote, Heading, Loading } from "@/components/ui";
 import { useBudgets, useDemo, useDepenses, usePorteMonnaie } from "./api";
 import { useModeDemo } from "./Cadre";
 import { DepenseProposee, EtatDuBudget } from "./elements";
-import { etatBudget, formaterMois, formaterMontant, moisCourant, totalCompte } from "./regles";
+import { depassementPrevu, etatBudget, formaterMois, formaterMontant, moisCourant, totalCompte } from "./regles";
+import { ACHATS_DEMO, type AchatDemo, type Budget } from "./types";
 
 type Lecture = { error: Error | null; refetch: () => unknown };
 
@@ -109,28 +110,67 @@ export function TableauDeBord() {
             )
           )}
         </Card>
-        {demo && <OutilsDemo />}
+        {demo && <OutilsDemo budgets={budgets.data ?? []} />}
       </div>
     </>
   );
 }
 
-function OutilsDemo() {
-  const action = useDemo();
+/** Étapes 4 et 6 de la démonstration : l'avertissement de budget vient avant le paiement. */
+function OutilsDemo({ budgets }: { budgets: Budget[] }) {
+  const demo = useDemo();
+  const [averti, setAverti] = useState<AchatDemo | null>(null);
+  const depassement = (achat: AchatDemo) => depassementPrevu(budgets, { ...ACHATS_DEMO[achat], mois: moisCourant() });
+
+  function payer(achat: AchatDemo) {
+    setAverti(null);
+    demo.mutate({ action: "SIMULER_ACHAT", achat });
+  }
+
   return (
     <Card className="stack" aria-label="Outils de démonstration">
       <h2>Démonstration</h2>
-      <p>L&apos;achat de 15 000 FCFA remplace le paiement eShop tant qu&apos;il n&apos;est pas branché.</p>
+      <p>Ces achats remplacent le paiement eShop tant qu&apos;il n&apos;est pas branché.</p>
       <div className="actions">
-        <Button variant="secondary" disabled={action.isPending} onClick={() => action.mutate("SIMULER_ACHAT")}>
-          Simuler un achat de 15 000 FCFA
-        </Button>
-        <Button variant="secondary" disabled={action.isPending} onClick={() => action.mutate("REINITIALISER")}>
+        {(["PREMIER", "SECOND"] as const).map(achat => (
+          <Button
+            key={achat}
+            variant="secondary"
+            disabled={demo.isPending || averti !== null}
+            onClick={() => (depassement(achat) > 0 ? setAverti(achat) : payer(achat))}
+          >
+            Simuler un achat de {formaterMontant(ACHATS_DEMO[achat].montant)}
+          </Button>
+        ))}
+        <Button
+          variant="secondary"
+          disabled={demo.isPending}
+          onClick={() => {
+            setAverti(null);
+            demo.mutate({ action: "REINITIALISER" });
+          }}
+        >
           Remettre à zéro
         </Button>
       </div>
-      {action.error && <ErrorNote message={action.error.message} />}
-      {action.data && <Alert tone="success">{action.data.message}</Alert>}
+      {averti && (
+        <Alert tone="warning" title="Ce paiement dépasse votre budget.">
+          <div className="stack">
+            <p>
+              {ACHATS_DEMO[averti].libelle}, {formaterMontant(ACHATS_DEMO[averti].montant)} : votre budget{" "}
+              {ACHATS_DEMO[averti].categorie} sera dépassé de {formaterMontant(depassement(averti))}.
+            </p>
+            <div className="actions">
+              <Button onClick={() => payer(averti)}>Continuer</Button>
+              <Button variant="secondary" onClick={() => setAverti(null)}>
+                Annuler
+              </Button>
+            </div>
+          </div>
+        </Alert>
+      )}
+      {demo.error && <ErrorNote message={demo.error.message} />}
+      {demo.data && !averti && <Alert tone="success">{demo.data.message}</Alert>}
     </Card>
   );
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, mock, test } from "node:test";
-import { etatBudget, moisCourant } from "../../features/mon-argent/regles.ts";
+import { depassementPrevu, etatBudget, moisCourant } from "../../features/mon-argent/regles.ts";
+import { ACHATS_DEMO } from "../../features/mon-argent/types.ts";
 import { schemaDepense, schemaRecharge } from "../validation.ts";
 import * as demo from "./donnees.ts";
 
@@ -21,7 +22,7 @@ test("scénario d'Awa : recharge, budget, achat, confirmation, alerte à 83 %", 
   assert.equal((await demo.lirePorteMonnaie()).solde, 50_000);
 
   await demo.creerBudget({ categorie: "Équipement", mois: moisCourant(), montant: 18_000 });
-  await demo.simulerAchat();
+  await demo.simulerAchat("PREMIER");
   assert.equal((await demo.lirePorteMonnaie()).solde, 35_000);
   assert.equal((await demo.lireBudgets())[0].depense, 0, "une dépense proposée ne compte pas");
 
@@ -29,6 +30,16 @@ test("scénario d'Awa : recharge, budget, achat, confirmation, alerte à 83 %", 
   await demo.deciderDepense(proposee.id, { decision: "CONFIRMER" });
   assert.deepEqual(etatBudget((await demo.lireBudgets())[0]), { reste: 3_000, pourcentage: 83, niveau: "ALERTE" });
   await assert.rejects(demo.deciderDepense(proposee.id, { decision: "REJETER" }), { statut: 409 });
+
+  const achat = { ...ACHATS_DEMO.SECOND, mois: moisCourant() };
+  assert.equal(depassementPrevu(await demo.lireBudgets(), achat), 7_000, "averti avant le second achat");
+  await demo.simulerAchat("SECOND");
+  assert.equal((await demo.lirePorteMonnaie()).solde, 25_000, "un dépassement ne bloque pas le paiement");
+});
+
+test("un achat est refusé si le solde ne suffit pas", async () => {
+  await assert.rejects(demo.simulerAchat("SECOND"), { statut: 409 });
+  assert.equal((await demo.lireDepenses()).length, 0);
 });
 
 test("double envoi : une seule recharge et un seul crédit", async () => {

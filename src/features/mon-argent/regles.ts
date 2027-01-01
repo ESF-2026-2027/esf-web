@@ -110,6 +110,21 @@ export function filtrerDepenses(depenses: Depense[], { mois, categorie, source, 
   );
 }
 
+/** Total compté par catégorie, du plus grand au plus petit. */
+export function totauxParCategorie(depenses: Depense[]): [categorie: string, total: number][] {
+  const totaux = new Map<string, number>();
+  for (const depense of depenses.filter(estComptee)) {
+    totaux.set(depense.categorie, (totaux.get(depense.categorie) ?? 0) + depense.montant);
+  }
+  return [...totaux].sort((a, b) => b[1] - a[1]);
+}
+
+/** Dépassement qu'un achat provoquerait, en FCFA, ou 0. Il avertit avant le paiement, sans le bloquer. */
+export function depassementPrevu(budgets: Budget[], achat: { categorie: string; mois: string; montant: number }): number {
+  const budget = budgets.find(b => b.categorie === achat.categorie && b.mois === achat.mois);
+  return budget ? Math.max(0, budget.depense + achat.montant - budget.montant) : 0;
+}
+
 export function filtrerOperations(operations: Operation[], type: string, mois: string): Operation[] {
   return operations.filter(
     operation => (!type || operation.type === type) && (!mois || moisDe(operation.date) === mois)
