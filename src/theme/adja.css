@@ -1,0 +1,8 @@
+/* Assistante Adja. Couleurs et composants : esf.css. */
+.esf {
+  .adja-echange { display: flex; flex-direction: column; gap: 8px; scroll-margin: 90px; }
+  .adja-echange + .adja-echange { border-top: 1px solid #e6ebf6; padding-top: 16px; }
+  .adja-echange p { white-space: pre-line; overflow-wrap: anywhere; }
+  .adja-champ { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+  .adja-champ textarea { border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--navy); min-height: 88px; padding: 9px 12px; width: 100%; font: inherit; font-weight: 400; resize: vertical; }
+}

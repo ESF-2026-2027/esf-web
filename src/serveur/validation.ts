@@ -51,3 +51,11 @@ export const schemaDecision = z.object({
   categorie: categorie.optional()
 });
 export type DemandeDecision = z.output<typeof schemaDecision>;
+
+export const schemaQuestion = z.object({
+  question: z
+    .string({ error: "Écrivez votre question." })
+    .trim()
+    .min(5, "Saisissez une question d’au moins 5 caractères.")
+    .max(500, "La question est trop longue.")
+});

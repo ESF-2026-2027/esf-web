@@ -15,7 +15,8 @@ const ONGLETS = [
   ["/mon-argent/recharger", "Recharger"],
   ["/mon-argent/budgets", "Budgets"],
   ["/mon-argent/depenses", "Dépenses"],
-  ["/mon-argent/historique", "Historique"]
+  ["/mon-argent/historique", "Historique"],
+  ["/mon-argent/adja", "Adja"]
 ] as const;
 
 /** Onglets de la partie « Mon argent ». Le menu général est dans src/features/mise-en-page. */

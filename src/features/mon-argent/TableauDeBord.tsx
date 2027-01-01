@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 import { Button, Empty, ErrorNote, Heading, Loading } from "@/components/ui";
 import { useBudgets, useDemo, useDepenses, usePorteMonnaie } from "./api";
 import { useModeDemo } from "./Cadre";
+import { Conseils } from "@/features/conseils/Conseils";
 import { DepenseProposee, EtatDuBudget } from "./elements";
 import { etatBudget, formaterMois, formaterMontant, moisCourant, totalCompte } from "./regles";
-import { Conseils } from "@/features/conseils/Conseils";
 
 type Lecture = { error: Error | null; refetch: () => unknown };
 
