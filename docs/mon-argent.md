@@ -24,6 +24,6 @@ Quand un budget est dépassé, le mail qui partirait en réel s'affiche avec la 
 
 ## À vérifier avec un vrai compte du Kernel
 
-- Le Swagger du Kernel décrit une opération sans montant ni sens. L'écran affiche « Montant non communiqué » si le champ manque ; la correspondance est dans `src/serveur/conversionKernel.ts`.
+- Les champs d'une opération sont repris du frontend public de Yowyob ([pay-front](https://github.com/yowyob/pay-front)), car le Swagger de production ne montre pas le montant. Le sens vient du type : `TRANSFER_OUT` est une sortie. L'écran affiche « Montant non communiqué » si le champ manque ; la correspondance est dans `src/serveur/conversionKernel.ts`.
 - La recharge envoie `payerReference` au format `237XXXXXXXXX`, comme KSM eShop.
 - La clé d'idempotence part dans le corps (documenté) et dans l'en-tête `Idempotency-Key` (non documenté).

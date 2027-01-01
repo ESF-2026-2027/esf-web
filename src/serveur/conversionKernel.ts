@@ -1,9 +1,11 @@
 /**
  * Traduit les réponses « porte-monnaie » du Kernel vers nos types.
  *
- * Le Swagger du Kernel (lu le 31 décembre 2026) décrit une opération sans montant ni sens : son
- * schéma `TransactionResponse` est celui de la blockchain. On accepte donc les noms de champs
- * utilisés par KSM eShop, et un montant absent reste `null` au lieu d'être inventé.
+ * Le Swagger de production décrit une opération sans montant : son schéma `TransactionResponse`
+ * est celui de la blockchain, qui porte le même nom. Les vrais champs (`amount`, `type`, `status`,
+ * `reference`, `counterpartyName`, `createdAt`) viennent du frontend public de Yowyob,
+ * https://github.com/yowyob/pay-front, lu le 1er janvier 2027. À confirmer avec un vrai compte :
+ * un montant absent reste `null` au lieu d'être inventé.
  */
 import type { Operation, Recharge, StatutOperation, StatutRecharge } from "../features/mon-argent/types.ts";
 
@@ -62,21 +64,33 @@ function statutOperation(brut: string): StatutOperation {
   return "CONFIRMEE";
 }
 
+/** Une référence technique (« wallet-recharge:<uuid> ») ne dit rien à l'utilisateur. */
+const estTechnique = (reference: string) => /(^|:)[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(reference);
+
+/**
+ * Le Kernel donne un montant positif et indique le sens dans le type (`TRANSFER_IN`,
+ * `TRANSFER_OUT`, `CREDIT`…). Comme chez Yowyob, ce qui n'est pas reconnu comme une entrée est une sortie.
+ */
 export function convertirOperation(brut: Brut): Operation | null {
   const id = texte(brut.id);
   if (!id) return null;
   const nature = texte(brut.type, brut.operationType, brut.transactionType).toUpperCase();
+  const reference = texte(brut.reference);
   const valeur = nombre(brut.amount, brut.value);
-  const entree = /RECHARGE|DEPOSIT|CREDIT|REFUND|TOP_?UP/.test(nature);
-  const sortie = /PAY|DEBIT|WITHDRAW|PURCHASE/.test(nature) && !entree;
-  const type = /RECHARGE|DEPOSIT|TOP_?UP/.test(nature) ? "RECHARGE" : sortie ? "PAIEMENT" : "AUTRE";
+  const recharge = /RECHARGE|DEPOSIT|TOP_?UP/.test(nature) || reference.startsWith("wallet-recharge:");
+  const entree = recharge || /CREDIT|REFUND|REMBOURS|RECEIV|(^|_)IN$/.test(nature);
+  const type = recharge ? "RECHARGE" : entree ? "AUTRE" : "PAIEMENT";
+  const autrePartie = texte(brut.counterpartyName);
   return {
     id,
     type,
     libelle:
       texte(brut.description, brut.desc, brut.label) ||
-      { RECHARGE: "Recharge du porte-monnaie", PAIEMENT: "Paiement", AUTRE: "Opération" }[type],
-    montant: valeur === null ? null : entree ? Math.abs(valeur) : sortie ? -Math.abs(valeur) : valeur,
+      (recharge && "Recharge du porte-monnaie") ||
+      (autrePartie && `${entree ? "Reçu de" : "Paiement à"} ${autrePartie}`) ||
+      (!estTechnique(reference) && reference) ||
+      (entree ? "Argent reçu" : "Paiement"),
+    montant: valeur === null ? null : entree ? Math.abs(valeur) : -Math.abs(valeur),
     statut: statutOperation(texte(brut.status).toUpperCase()),
     date: texte(brut.createdAt, brut.date)
   };

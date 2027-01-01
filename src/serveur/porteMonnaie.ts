@@ -57,7 +57,7 @@ async function monPorteMonnaie(session: Session): Promise<{ id: string; solde: n
   } catch (erreur) {
     if (!(erreur instanceof ErreurMetier && erreur.statut === 404)) throw erreur;
   }
-  brut ??= await kernel(session, "/mine", "POST", { label: "SmartExpense" });
+  brut ??= await kernel(session, "/mine", "POST", {});
   return objet(brut, convertirPorteMonnaie);
 }
 

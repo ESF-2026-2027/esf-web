@@ -36,3 +36,17 @@ test("une liste du Kernel est lue simple ou paginée, et rien d'autre", () => {
   assert.deepEqual(extraireListe({ content: [{ id: "a" }], totalPages: 1 }), [{ id: "a" }]);
   for (const refuse of [null, undefined, "texte", {}, { content: null }]) assert.equal(extraireListe(refuse), null);
 });
+
+test("opération : le sens vient du type, comme chez Yowyob", () => {
+  const lire = (champs: Record<string, unknown>) => {
+    const operation = convertirOperation({ id: "1", amount: 15000, status: "SUCCESS", ...champs });
+    return [operation?.type, operation?.montant, operation?.libelle];
+  };
+  const uuid = "fa58bca8-04ef-454f-a29f-84d6dae56d15";
+  assert.deepEqual(lire({ type: "TRANSFER_OUT", counterpartyName: "Boutique Nova" }), ["PAIEMENT", -15000, "Paiement à Boutique Nova"]);
+  assert.deepEqual(lire({ type: "TRANSFER_IN", counterpartyName: "Ali" }), ["AUTRE", 15000, "Reçu de Ali"]);
+  assert.deepEqual(lire({ type: "CREDIT", reference: `wallet-recharge:${uuid}` }), ["RECHARGE", 15000, "Recharge du porte-monnaie"]);
+  assert.deepEqual(lire({ type: "REFUND", reference: uuid }), ["AUTRE", 15000, "Argent reçu"]);
+  assert.deepEqual(lire({ type: "DEBIT", reference: "Facture 2027-01" }), ["PAIEMENT", -15000, "Facture 2027-01"]);
+  assert.deepEqual(lire({ type: "BILLING" }), ["PAIEMENT", -15000, "Paiement"]);
+});
