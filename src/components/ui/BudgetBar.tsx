@@ -3,8 +3,8 @@ type Props = { label: string; spent: number; limit: number };
 const fcfa = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
 
 export function BudgetBar({ label, spent, limit }: Props) {
-  const percent = limit > 0 ? Math.round((spent / limit) * 100) : 0;
-  const state = percent >= 100 ? 'danger' : percent >= 80 ? 'warning' : 'ok';
+  const percent = limit > 0 ? Math.floor((spent * 100) / limit) : 0;
+  const state = limit > 0 && spent >= limit ? 'danger' : limit > 0 && spent * 100 >= limit * 80 ? 'warning' : 'ok';
   const message = { ok: '', warning: ' · À surveiller', danger: spent > limit ? ' · Dépassé' : ' · Épuisé' }[state];
   return (
     <div className={`ui-budget ui-budget--${state}`}>
